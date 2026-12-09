@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeadLeak — find where your website loses customers</title>
+  <meta name="description" content="Scan any business website in 10 seconds. See where it loses enquiries, with evidence and a fix list. Built for Indian small businesses." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="LeadLeak — find where your website loses customers" />
+  <meta property="og:description" content="A 10-second scan that shows where a business website loses enquiries, with evidence and a plain-language fix list." />
+  <meta property="og:image" content="https://leadleak-liart.vercel.app/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://leadleak-liart.vercel.app/" />
+  <link rel="stylesheet" href="/style.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"LeadLeak","url":"https://leadleak-liart.vercel.app/","founder":{"@type":"Person","name":"Praveen Kumar S"},"description":"Website lead-leak scanner for small businesses."}
+  </script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#scan">Skip to the scanner</a>
+
+  <header class="top">
+    <div class="wrap row">
+      <a class="brand" href="/" aria-label="LeadLeak home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c4.500 6.200 9 11.200 9 16a9 9 0 0 1-18 0c0-4.800 4.500-9.800 9-16z" fill="currentColor"/><path d="M12 20a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>
+        LeadLeak
+      </a>
+      <nav class="topnav" aria-label="Page">
+        <a href="#how">How it works</a>
+        <a href="#who">Who it's for</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="scan">
+      <div class="wrap narrow">
+        <p class="kicker">Free 10-second website check</p>
+        <h1>Find where your website is <span class="hl">losing customers</span>.</h1>
+        <p class="lead">Broken enquiry forms, numbers you can't tap, no WhatsApp, security warnings, invisible on Google. LeadLeak finds the leaks, shows the evidence, and tells you what to fix first.</p>
+
+        <form id="scanForm" class="scanbox" novalidate>
+          <label for="url" class="sr-only">Website address</label>
+          <input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false"
+                 placeholder="yourbusiness.com" required />
+          <button id="scanBtn" type="submit">Scan website</button>
+        </form>
+        <p class="hint">Try: <button class="chip" data-try="example.com" type="button">example.com</button>
+          <button class="chip" data-try="v6-solutions.vercel.app" type="button">v6-solutions.vercel.app</button></p>
+        <p id="formError" class="error" role="alert" hidden></p>
+
+        <ul class="props" aria-label="What you get">
+          <li><b>Evidence, not opinions</b><span>Every finding shows exactly what was found on the page.</span></li>
+          <li><b>Fix list in plain language</b><span>Ranked by impact, with how long each fix takes.</span></li>
+          <li><b>Built for India</b><span>Checks WhatsApp, tap-to-call, Maps and link previews.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="loading" class="wrap narrow loading" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="loading-title">Scanning <span id="loadingHost"></span>…</p>
+      <ol id="steps" class="steps">
+        <li>Fetching the homepage</li>
+        <li>Looking for ways to contact you</li>
+        <li>Checking security and trust signals</li>
+        <li>Testing the contact page and links</li>
+        <li>Checking search and phone readiness</li>
+      </ol>
+    </section>
+
+    <section id="report" class="report" hidden aria-live="polite" tabindex="-1"></section>
+
+    <section id="recentWrap" class="wrap narrow recent" hidden>
+      <h2>Your recent scans</h2>
+      <ul id="recent"></ul>
+    </section>
+
+    <section id="how" class="wrap section">
+      <h2>How it works</h2>
+      <ol class="how">
+        <li><b>1. Scan</b><span>We load the public homepage, the contact page and up to 8 internal links, the way a visitor would.</span></li>
+        <li><b>2. Check up to 27 leak points</b><span>Contact paths, form destinations, HTTPS, broken links, Google and WhatsApp previews, phone readiness, analytics.</span></li>
+        <li><b>3. Fix what matters</b><span>Get a score, the top three fixes and a list you can send to whoever runs your site.</span></li>
+      </ol>
+    </section>
+
+    <section id="who" class="wrap section who">
+      <div>
+        <h2>For business owners</h2>
+        <p>Find out in seconds whether your website is quietly turning customers away, and get a to-do list your web person can act on.</p>
+      </div>
+      <div>
+        <h2>For freelancers &amp; agencies</h2>
+        <p>Scan a prospect's site, copy a ready-made WhatsApp message with their top issues, and start the conversation with evidence instead of a cold pitch.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap row">
+      <span>LeadLeak · built by <a href="https://praveen-portfolio-two-ivory.vercel.app" rel="noopener">Praveen Kumar S</a></span>
+      <span>We only read public pages. Scans are not stored on our server.</span>
+    </div>
+  </footer>
+</body>
+</html>
