@@ -2,7 +2,7 @@
 
 ![LeadLeak](public/og.png)
 
-**Live:** https://leadleak-liart.vercel.app · **Code:** https://github.com/codex2025/Lead-leak
+**Live:** https://getleadleak.vercel.app · **Code:** https://github.com/codex2025/Lead-leak
 
 Small businesses pay for a website and then never find out whether it works. Enquiry forms post nowhere,
 phone numbers can't be tapped, there is no WhatsApp button, the certificate has expired, or a leftover
