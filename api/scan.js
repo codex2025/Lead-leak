@@ -15,7 +15,12 @@ function rateLimited(ip) {
   return list.length > MAX_PER_WINDOW;
 }
 
-function send(res, status, body) {
+/** Vercel sets x-real-ip itself; a client-supplied X-Forwarded-For value is not trusted. */
+export function clientIp(req) {
+  return String(req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown').trim();
+}
+
+export function send(res, status, body) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
@@ -90,7 +95,7 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'Use GET.' });
   const params = new URL(req.url, 'http://localhost').searchParams;
   const raw = params.get('url');
-  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+  const ip = clientIp(req);
   if (rateLimited(ip)) return send(res, 429, { error: 'Too many scans in a minute. Please wait a moment and try again.' });
   try {
     const report = await scan(raw);

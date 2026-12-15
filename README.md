@@ -42,6 +42,16 @@ Up to 27 checks per scan, each scored pass / improve / leak and weighted by impa
 Possible model: free single scans; a paid plan for agencies with white-label PDF reports, bulk scans of a
 prospect list, and monthly re-scans that alert the owner when something breaks (expired certificate, dead form).
 
+## Competitor comparison
+
+Enter your website and the words customers search (optionally a city). LeadLeak finds the business
+websites ranking for those words, shows where you appear, compares up to 5 competitors with your site, lists
+what they have that you don't, and builds a downloadable PDF report. You can also add competitors yourself.
+
+Automatic finding needs a [Serper](https://serper.dev) API key in `SERPER_API_KEY` (in `.env.local` locally, and
+in the Vercel project's environment variables). Without it, add competitor websites by hand.
+For development without a key: `node dev-server.mjs --sample-search=results.json`.
+
 ## Security design
 
 A server that fetches any URL a visitor types can be abused to reach internal networks (SSRF). LeadLeak:

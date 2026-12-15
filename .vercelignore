@@ -2,3 +2,5 @@ node_modules
 .vercel
 test
 og-card.html
+docs
+.env*

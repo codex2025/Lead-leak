@@ -1,20 +1,28 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
-html,body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif}
-body{background:radial-gradient(900px 500px at 75% 0%,#1e293b 0%,#0f172a 70%);color:#fff;display:flex;align-items:center;padding:0 80px;box-sizing:border-box}
-.l{flex:1}.b{display:flex;align-items:center;gap:14px;font-weight:800;font-size:38px}
-.b svg{width:46px;height:46px}
-h1{font-size:66px;line-height:1.05;letter-spacing:-2px;margin:34px 0 22px}
-h1 span{color:#f97316}p{font-size:27px;color:#cbd5e1;margin:0;max-width:640px}
-.r{width:300px;height:300px;position:relative;margin-left:30px}
-.r svg{transform:rotate(-90deg)}.n{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.n b{font-size:96px;line-height:1}.n i{font-style:normal;color:#94a3b8;font-size:22px}
+@font-face{font-family:S;src:url("public/fonts/schibsted-latin.woff2");font-weight:400 900}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:S,Arial,sans-serif;color:#101418;background:#fff}
+body{box-sizing:border-box;border-top:14px solid #101418;display:grid;grid-template-columns:1fr 380px;gap:64px;align-items:center;padding:0 72px}
+.b{display:flex;align-items:center;gap:12px;font-weight:800;font-size:34px;letter-spacing:-.5px}
+.b svg{width:38px;height:38px;color:#b83c08}
+h1{font-size:62px;line-height:1.07;letter-spacing:-2px;margin:40px 0 24px;font-weight:800}
+p{font-size:26px;line-height:1.45;color:#3b434d;margin:0}
+table{width:100%;border-collapse:collapse;font-size:24px}
+th{text-align:left;font-size:18px;color:#5d6671;font-weight:600;padding:0 0 10px;border-bottom:2px solid #101418}
+td{padding:17px 0;border-bottom:1px solid #dde1e6}
+tr>*:last-child{text-align:right}
+.you td{background:#fdf1ea;font-weight:800}.you td:first-child{box-shadow:inset 6px 0 0 #b83c08;padding-left:18px}
+small{display:block;margin-top:14px;font-size:17px;color:#5d6671}
 </style></head><body>
-<div class="l">
-  <div class="b"><svg viewBox="0 0 32 32"><path d="M16 3c4.5 6.2 9 11.2 9 16a9 9 0 0 1-18 0c0-4.8 4.5-9.8 9-16z" fill="#f97316"/><path d="M12 20a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>LeadLeak</div>
-  <h1>Find where your website is <span>losing customers</span>.</h1>
-  <p>A 10-second scan with evidence and a fix list. Built for Indian small businesses.</p>
+<div>
+  <div class="b"><svg viewBox="0 0 32 32"><path d="M16 3c4.5 6.2 9 11.2 9 16a9 9 0 0 1-18 0c0-4.8 4.5-9.8 9-16z" fill="currentColor"/><path d="M12 20a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>LeadLeak</div>
+  <h1>See what your competitors&rsquo; websites do that yours doesn&rsquo;t.</h1>
+  <p>Who ranks on Google, what you are missing and what to fix first.</p>
 </div>
-<div class="r"><svg viewBox="0 0 150 150" width="300" height="300"><circle cx="75" cy="75" r="64" fill="none" stroke="#334155" stroke-width="14"/><circle cx="75" cy="75" r="64" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="153"/></svg>
-<div class="n"><b>62</b><i>out of 100</i></div></div>
+<div>
+  <table><thead><tr><th>Website</th><th>Score</th></tr></thead><tbody>
+    <tr><td>Crumb &amp; Co</td><td>88</td></tr><tr><td>Daily Loaf</td><td>79</td></tr><tr class="you"><td>Your Bakery</td><td>64</td></tr><tr><td>Oven Story</td><td>58</td></tr><tr><td>Sweet Corner</td><td>41</td></tr>
+  </tbody></table>
+  <small>Example with made-up businesses</small>
+</div>
 </body></html>

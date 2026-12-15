@@ -1,7 +1,9 @@
 {
   "outputDirectory": "public",
   "functions": {
-    "api/scan.js": { "maxDuration": 30 }
+    "api/scan.js": { "maxDuration": 30 },
+    "api/compare.js": { "maxDuration": 60 },
+    "api/discover.js": { "maxDuration": 30 }
   },
   "headers": [
     {

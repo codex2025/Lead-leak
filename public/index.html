@@ -3,107 +3,170 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LeadLeak — find where your website loses customers</title>
-  <meta name="description" content="Scan any business website in 10 seconds. See where it loses enquiries, with evidence and a fix list. Built for Indian small businesses." />
-  <meta name="theme-color" content="#0f172a" />
+  <title>LeadLeak — competitor website reports for businesses</title>
+  <meta name="description" content="Enter your website and the words customers search. LeadLeak compares you with the sites ranking on Google and tells you what to fix first." />
+  <meta name="theme-color" content="#ffffff" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="LeadLeak — find where your website loses customers" />
-  <meta property="og:description" content="A 10-second scan that shows where a business website loses enquiries, with evidence and a plain-language fix list." />
+  <meta property="og:title" content="LeadLeak — see what your competitors' websites do that yours doesn't" />
+  <meta property="og:description" content="A competitor website report in under a minute: where you rank, what you are missing and what to fix first." />
   <meta property="og:image" content="https://getleadleak.vercel.app/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://getleadleak.vercel.app/" />
+  <link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/style.css" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Organization","name":"LeadLeak","url":"https://getleadleak.vercel.app/","founder":{"@type":"Person","name":"Praveen Kumar S"},"description":"Website lead-leak scanner for small businesses."}
+  {"@context":"https://schema.org","@type":"Organization","name":"LeadLeak","url":"https://getleadleak.vercel.app/","founder":{"@type":"Person","name":"Praveen Kumar S"},"description":"Competitor website reports for businesses."}
   </script>
-  <script src="/app.js" defer></script>
+  <script src="/js/main.js" type="module"></script>
 </head>
 <body>
-  <a class="skip" href="#scan">Skip to the scanner</a>
+  <a class="skip" href="#scan">Skip to the report form</a>
 
-  <header class="top">
-    <div class="wrap row">
+  <header class="masthead">
+    <div class="wrap bar-row">
       <a class="brand" href="/" aria-label="LeadLeak home">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c4.500 6.200 9 11.200 9 16a9 9 0 0 1-18 0c0-4.800 4.500-9.800 9-16z" fill="currentColor"/><path d="M12 20a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>
-        LeadLeak
+        <span>LeadLeak</span>
       </a>
-      <nav class="topnav" aria-label="Page">
-        <a href="#how">How it works</a>
-        <a href="#who">Who it's for</a>
+      <nav class="topnav" aria-label="Main">
+        <a href="#get">What you get</a>
+        <a href="#checks">What we check</a>
+        <a href="#agencies">For agencies</a>
       </nav>
+      <a class="btn small" href="#scan">Run a report</a>
     </div>
   </header>
 
   <main>
-    <section class="hero" id="scan">
-      <div class="wrap narrow">
-        <p class="kicker">Free 10-second website check</p>
-        <h1>Find where your website is <span class="hl">losing customers</span>.</h1>
-        <p class="lead">Broken enquiry forms, numbers you can't tap, no WhatsApp, security warnings, invisible on Google. LeadLeak finds the leaks, shows the evidence, and tells you what to fix first.</p>
+    <section class="intro" id="scan">
+      <div class="wrap intro-grid">
+        <div>
+          <h1>See what your competitors’ websites do that yours doesn’t.</h1>
+          <p class="lead">Enter your website and the words customers search. We look up who ranks on Google, check every site the way a visitor would, and give you a ranked list of what to fix.</p>
 
-        <form id="scanForm" class="scanbox" novalidate>
-          <label for="url" class="sr-only">Website address</label>
-          <input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false"
-                 placeholder="yourbusiness.com" required />
-          <button id="scanBtn" type="submit">Scan website</button>
-        </form>
-        <p class="hint">Try: <button class="chip" data-try="example.com" type="button">example.com</button>
-          <button class="chip" data-try="v6-solutions.vercel.app" type="button">v6-solutions.vercel.app</button></p>
-        <p id="formError" class="error" role="alert" hidden></p>
+          <form id="scanForm" novalidate>
+            <div class="field">
+              <label for="url">Your website</label>
+              <input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourbusiness.com" required />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="keyword">What customers search for</label>
+                <input id="keyword" type="text" autocomplete="off" maxlength="100" placeholder="gold jewellery shop" />
+              </div>
+              <div class="field">
+                <label for="city">City <span>optional</span></label>
+                <input id="city" type="text" autocomplete="off" maxlength="60" placeholder="Coimbatore" />
+              </div>
+            </div>
+            <fieldset id="compBox" class="competitors" hidden>
+              <legend>Competitors you already know <span>up to 5</span></legend>
+              <div id="compList"></div>
+              <button id="addComp" class="link" type="button">Add another</button>
+            </fieldset>
+            <button id="compToggle" class="link" type="button" aria-expanded="false" aria-controls="compBox">Add competitors you already know</button>
+            <p id="formError" class="error" role="alert" hidden></p>
+            <div class="submit-row">
+              <button id="scanBtn" class="btn primary large" type="submit">Check my website</button>
+              <p>Free, no sign-up, under a minute.</p>
+            </div>
+          </form>
+          <p class="sample-link">Not ready? <button class="link" data-compare="example.com|v6-solutions.vercel.app,getleadleak.vercel.app" type="button">Run a sample comparison</button></p>
+        </div>
 
-        <ul class="props" aria-label="What you get">
-          <li><b>Evidence, not opinions</b><span>Every finding shows exactly what was found on the page.</span></li>
-          <li><b>Fix list in plain language</b><span>Ranked by impact, with how long each fix takes.</span></li>
-          <li><b>Built for India</b><span>Checks WhatsApp, tap-to-call, Maps and link previews.</span></li>
-        </ul>
+        <figure class="specimen" aria-labelledby="specimenNote">
+          <div class="specimen-head">
+            <span>Competitor report</span>
+            <span>Example</span>
+          </div>
+          <p class="specimen-figure"><b>3rd</b> of 5 for “bakery near me”</p>
+          <table>
+            <thead><tr><th scope="col">Rank</th><th scope="col">Website</th><th scope="col">Score</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Crumb &amp; Co</td><td>88</td></tr>
+              <tr><td>2</td><td>Daily Loaf</td><td>79</td></tr>
+              <tr class="you"><td>3</td><td>Your Bakery</td><td>64</td></tr>
+              <tr><td>4</td><td>Oven Story</td><td>58</td></tr>
+              <tr><td>5</td><td>Sweet Corner</td><td>41</td></tr>
+            </tbody>
+          </table>
+          <p class="specimen-sub">They have it, you don’t</p>
+          <ul>
+            <li><span>Order online</span><span>Crumb &amp; Co, Daily Loaf</span></li>
+            <li><span>WhatsApp chat link</span><span>Daily Loaf</span></li>
+            <li><span>Prices shown</span><span>Crumb &amp; Co, Oven Story</span></li>
+          </ul>
+          <figcaption id="specimenNote">An illustration with made-up businesses.</figcaption>
+        </figure>
       </div>
     </section>
 
-    <section id="loading" class="wrap narrow loading" hidden aria-live="polite">
-      <div class="spinner" aria-hidden="true"></div>
-      <p class="loading-title">Scanning <span id="loadingHost"></span>…</p>
-      <ol id="steps" class="steps">
+    <section id="loading" class="wrap loading" hidden aria-live="polite">
+      <p class="loading-title">Checking <span id="loadingHost"></span></p>
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <ol id="steps">
         <li>Fetching the homepage</li>
         <li>Looking for ways to contact you</li>
         <li>Checking security and trust signals</li>
         <li>Testing the contact page and links</li>
         <li>Checking search and phone readiness</li>
+        <li class="cmp-only">Comparing the websites</li>
       </ol>
     </section>
 
-    <section id="report" class="report" hidden aria-live="polite" tabindex="-1"></section>
+    <section id="report" class="report" hidden tabindex="-1" aria-label="Report"></section>
 
-    <section id="recentWrap" class="wrap narrow recent" hidden>
-      <h2>Your recent scans</h2>
-      <ul id="recent"></ul>
+    <section id="recentWrap" class="wrap block" hidden>
+      <div class="block-head"><h2>Your recent checks</h2><p>Saved in this browser only.</p></div>
+      <ul id="recent" class="rows"></ul>
     </section>
 
-    <section id="how" class="wrap section">
-      <h2>How it works</h2>
-      <ol class="how">
-        <li><b>1. Scan</b><span>We load the public homepage, the contact page and up to 8 internal links, the way a visitor would.</span></li>
-        <li><b>2. Check up to 27 leak points</b><span>Contact paths, form destinations, HTTPS, broken links, Google and WhatsApp previews, phone readiness, analytics.</span></li>
-        <li><b>3. Fix what matters</b><span>Get a score, the top three fixes and a list you can send to whoever runs your site.</span></li>
-      </ol>
+    <section id="get" class="wrap block">
+      <div class="block-head"><h2>What you get</h2></div>
+      <dl class="rows terms">
+        <div><dt>Where you stand</dt><dd>Your rank against the sites ranking for your search words, and your own position on Google.</dd></div>
+        <div><dt>What you are missing</dt><dd>Side by side: what competitors offer that you don’t, and what you offer that they don’t.</dd></div>
+        <div><dt>What to fix first</dt><dd>Each fix has the evidence behind it, how long it takes and what it adds to your score.</dd></div>
+        <div><dt>A report to hand over</dt><dd>Download a PDF for your web person, or send the summary on WhatsApp.</dd></div>
+      </dl>
     </section>
 
-    <section id="who" class="wrap section who">
-      <div>
-        <h2>For business owners</h2>
-        <p>Find out in seconds whether your website is quietly turning customers away, and get a to-do list your web person can act on.</p>
+    <section id="checks" class="wrap block">
+      <div class="block-head"><h2>What we check</h2><p>Only public pages: the homepage, the contact page and a sample of links.</p></div>
+      <div class="columns">
+        <div>
+          <h3>Getting in touch</h3>
+          <ul><li>Enquiry form and where it sends</li><li>Tap-to-call phone number</li><li>WhatsApp link</li><li>Contact page</li><li>Map and directions</li></ul>
+        </div>
+        <div>
+          <h3>Trust and security</h3>
+          <ul><li>HTTPS and certificate</li><li>Broken links</li><li>Form security</li><li>Security headers</li><li>Outdated footer year</li></ul>
+        </div>
+        <div>
+          <h3>Being found</h3>
+          <ul><li>Hidden from Google by mistake</li><li>Page title and description</li><li>Preview when shared</li><li>Business details for Google</li><li>Mobile setup and response time</li></ul>
+        </div>
+        <div>
+          <h3>What the site offers</h3>
+          <ul><li>Online booking or shop</li><li>Prices and reviews</li><li>Live chat</li><li>Gallery, blog and FAQ</li><li>About and privacy pages</li></ul>
+        </div>
       </div>
-      <div>
-        <h2>For freelancers &amp; agencies</h2>
-        <p>Scan a prospect's site, copy a ready-made WhatsApp message with their top issues, and start the conversation with evidence instead of a cold pitch.</p>
+    </section>
+
+    <section id="agencies" class="wrap block">
+      <div class="block-head"><h2>For freelancers and agencies</h2></div>
+      <div class="prose">
+        <p>Run a report on a prospect before you call. You arrive with their rank, the three things they are missing and what each fix is worth, not a cold pitch.</p>
+        <p><a href="#scan">Run a report for a prospect</a></p>
       </div>
     </section>
   </main>
 
-  <footer class="foot">
-    <div class="wrap row">
-      <span>LeadLeak · built by <a href="https://praveenks.vercel.app" rel="noopener">Praveen Kumar S</a></span>
-      <span>We only read public pages. Scans are not stored on our server.</span>
+  <footer class="colophon">
+    <div class="wrap">
+      <p>We read only public pages and do not store reports on our server. Search words are sent to a Google search service to find competitors.</p>
+      <p>LeadLeak, built by <a href="https://praveenks.vercel.app" rel="noopener">Praveen Kumar S</a></p>
     </div>
   </footer>
 </body>
