@@ -3,8 +3,10 @@ import { $, h, tone, hostOf } from './dom.js';
 import { MAX_COMP, competitorValues, updateButton, addCompetitor, openCompetitors, showError } from './form.js';
 import { renderScanReport } from './scan-report.js';
 import { renderComparison } from './compare-report.js';
+import { snapKey, snapshot, loadSnapshot, saveSnapshot } from './since.js';
 
 let stepTimer = null;
+let lastRun = null;
 function showLoading(what, comparing = false) {
   $('#loadingHost').textContent = what;
   $('#loading').hidden = false;
@@ -82,14 +84,23 @@ async function runCompare(raw, typed, search = null, searchProblem = '', discove
   if (!data) return;
   data.search = search;
   data.searchProblem = searchProblem;
+  data.input = { keyword: $('#keyword').value.trim(), city: $('#city').value.trim() };
+  lastRun = { value, typed: data.comparison.sites.slice(1).map((x) => x.host) };
   if (search) {
     shared.set('q', $('#keyword').value.trim());
     if ($('#city').value.trim()) shared.set('city', $('#city').value.trim());
   }
   history.replaceState(null, '', '?' + shared);
+  // The previous result for the same website and words is what "Since your last check" compares with.
+  const key = snapKey(data);
+  data.previous = loadSnapshot(key);
   renderComparison(data);
+  saveSnapshot(key, snapshot(data));
   showReport();
 }
+
+// "Check again" after the agent published: the same website against the same competitors.
+document.addEventListener('leadleak:rerun', () => { if (lastRun) runCompare(lastRun.value, lastRun.typed); });
 
 const hostKey = (s) => String(s).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
 

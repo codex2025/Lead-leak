@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import handler from './api/scan.js';
 import compareHandler from './api/compare.js';
+import agentHandler from './api/agent.js';
 import { createHandler as createDiscover } from './api/discover.js';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -26,6 +27,7 @@ http.createServer(async (req, res) => {
   if (pathname === '/api/scan') return handler(req, res);
   if (pathname === '/api/compare') return compareHandler(req, res);
   if (pathname === '/api/discover') return discoverHandler(req, res);
+  if (pathname === '/api/agent') return agentHandler(req, res);
   const file = path.join(root, pathname === '/' ? 'index.html' : pathname);
   if (!file.startsWith(root)) { res.statusCode = 403; return res.end(); }
   try {

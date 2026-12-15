@@ -1,6 +1,8 @@
 // The report that compares a website with its competitors.
 import { $, h, tone, points, minutes, rankLabel, longDate, copy, toast, loadScript } from './dom.js';
 import { reportHead, contents, section, meter, table, fixList, checkRow, sortChecks } from './parts.js';
+import { agentSection } from './agent.js';
+import { sinceSection } from './since.js';
 
 const positionText = (s) => (s.yourPosition ? `You appear at number ${s.yourPosition} on Google` : `You are not in the top ${s.resultsChecked || 20} Google results`);
 
@@ -152,13 +154,16 @@ export function renderComparison(data) {
     notes,
   });
 
-  const nav = [['ranking', 'Ranking'], ['missing', 'What you are missing'], ['offers', 'Side by side'], ['fixes', 'Fix list'], ['why', 'Why they lead'], ['details', 'All findings']];
+  const since = sinceSection(data);
+  const nav = [['ranking', 'Ranking'], ['missing', 'What you are missing'], ['offers', 'Side by side'], ['fixes', 'Fix list'], ['fixit', 'Fix it for me'], ['why', 'Why they lead'], ['details', 'All findings']];
   if (s) nav.unshift(['google', 'Google results']);
+  if (since) nav.unshift(['since', 'Since last check']);
 
   const el = $('#report');
   el.replaceChildren(...[
     head,
     contents(nav),
+    since,
     s ? section('google', 'Google results', 'Directories, social networks, marketplaces and news sites are left out. Results differ by place and by the hour.', google(data)) : null,
     section('ranking', 'Ranking', null, ranking(c)),
     section('missing', 'What you are missing', 'And what you have that others don’t.', haveLists(c)),
@@ -167,6 +172,7 @@ export function renderComparison(data) {
       c.fixes.length ? fixList(c.fixes.map((f) => ({ title: f.title, text: f.fix, value: `+${points(f.gain)} points`,
         note: `about ${minutes(f.minutes)}${f.competitorsPassing ? ` · ${f.competitorsPassing} do${f.competitorsPassing > 1 ? '' : 'es'} better` : ''}` })))
         : h('p', { class: 'empty', text: 'Nothing left to fix on the checks we compared.' })),
+    agentSection(data),
     section('why', 'Why they lead', c.gaps.length ? 'The points add up to the whole gap. Assumes competitors do not change their websites.' : null,
       c.gaps.length ? [gaps(c), paths(c)] : h('p', { class: 'empty', text: 'No website is clearly ahead of you.' })),
     section('details', 'All findings', 'Everything here was seen on the public pages. No visitor or sales figures are guessed.', everyCheck(data)),

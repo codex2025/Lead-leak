@@ -93,3 +93,28 @@ test/              node:test suite
 ```
 
 Built by Praveen Kumar S · MIT License
+
+## Fix it for me (WordPress)
+
+After a comparison, the report offers to make the missing fixes on the owner's WordPress site.
+
+```
+report (what competitors have)  ->  plan  ->  wording  ->  draft on the site  ->  preview  ->  owner approves  ->  live  ->  check again
+```
+
+- **Connector plugin:** `wordpress-plugin/leadleak-connector/` (also served as `/leadleak-connector.zip`). The owner installs it, copies the connection key from Settings → LeadLeak and enters their phone, address and email there. The plugin has five REST routes (`ping`, `site`, `draft`, `publish`, `undo`), each needing the key. It accepts only a fixed list of switches and plain text (title, description, share text, call, WhatsApp, map, enquiry form, show prices, FAQ, budget pages). It cannot run code, edit files or touch users.
+- **Preview first:** a draft is only visible to someone holding the secret preview link. Publishing copies it live and keeps a backup; **Undo** restores the backup and removes the pages it made.
+- **Facts come from the site, never from the model:** phone, address and prices are read from the connected site. Generated wording may only contain numbers that appear in those facts (`acceptWording` in `lib/agent.js`); anything else falls back to a template.
+- **AI wording is optional.** Set `LLM_API_KEY` (and, if not using Groq, `LLM_BASE_URL` and `LLM_MODEL`) in Vercel. Any OpenAI-compatible endpoint works: Groq and Google Gemini have free tiers. Without a key, fixed templates are used and the owner can still approve or undo.
+- **Server code:** `api/agent.js` (actions `connect`, `prepare`, `revise`, `publish`, `undo`), `lib/agent.js` (plan, wording, validation), `lib/wp.js` (calls the plugin through `safeFetch`, https only), `lib/llm.js`.
+- **Before and after:** the browser keeps the previous result per website and keyword; the next comparison shows "Since your last check" with the checks that were fixed.
+
+The key is sent for one request at a time and is never stored or logged. Only the five plugin routes are reachable with it.
+
+Sample shop for demos: Settings → LeadLeak → "Create the sample shop" builds a small mobiles, laptops and appliances store with made-up products and prices. The prices are saved but hidden until the "show prices" fix is published.
+
+Test the plugin locally with WordPress Playground (no database or hosting needed):
+
+```
+npx @wp-playground/cli@latest server --mount-dir wordpress-plugin/leadleak-connector /wordpress/wp-content/plugins/leadleak-connector
+```

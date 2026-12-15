@@ -280,9 +280,36 @@ tr.you .meter i { background: var(--accent); }
   .fixlist > li { grid-template-columns: 32px minmax(0, 1fr); }
   .fixlist .worth { grid-column: 2; text-align: left; }
 }
+/* ---- Fix it for me, and since the last check -------------------------------------------------- */
+.agent { max-width: 62em; }
+.agent-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 48px; align-items: start; }
+.agent-form .btn { margin-top: 4px; }
+.agent-steps ol { padding-left: 20px; list-style: decimal; display: grid; gap: 8px; font-size: 15px; }
+.agent-steps a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.agent-line { font-size: 17px; margin-bottom: 12px; }
+.agent-line span { color: var(--ink-2); }
+.agent > div > p + p { margin-top: 12px; }
+.agent-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; }
+.agent-table { margin-top: 8px; }
+.agent-preview .sub { margin-top: 24px; }
+.agent-preview .aside { margin-top: 12px; }
+.agent-table td { overflow-wrap: anywhere; }
+.agent-needs { display: grid; gap: 8px; font-size: 15px; margin-top: 8px; }
+.agent-needs span { color: var(--ink-2); }
+.agent-ask { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.agent-ask label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 650; }
+.agent-ask-row { display: flex; gap: 12px; align-items: stretch; }
+.agent-ask-row input { flex: 1; }
+.since-figures { margin-bottom: 20px; }
+.fixed-list { display: grid; gap: 10px; font-size: 15px; }
+.fixed-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; }
+.fixed-list s { color: var(--muted); }
+.fixed-list .tick { color: var(--good); font-weight: 800; }
+@media (max-width: 960px) { .agent-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .agent-ask-row { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .progress i { animation-duration: 4s; } .toast { transition: none; } }
 @media print {
-  .masthead, .intro, .loading, .toc, .actions, #recentWrap, #get, #checks, #agencies, .colophon { display: none !important; }
+  .masthead, .intro, .loading, .toc, .actions, .agent, #recentWrap, #get, #checks, #agencies, .colophon { display: none !important; }
   .report { border: 0; }
   .sec { grid-template-columns: minmax(0, 1fr); }
   .sec, .fixlist > li, tr { break-inside: avoid; }
