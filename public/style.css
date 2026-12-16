@@ -78,6 +78,7 @@ body.checking-signin main, body.checking-signin .colophon { visibility: hidden; 
 .bar-row { display: flex; align-items: center; gap: 32px; min-height: var(--header); }
 .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--brand); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; text-decoration: none; margin-right: auto; }
 .brand:hover { color: var(--brand); }
+.brand { min-height: 44px; }
 .brand svg { width: 24px; height: 24px; color: var(--accent); }
 .topnav { display: flex; gap: 28px; font-size: 15px; font-weight: 500; }
 .topnav a { color: var(--ink-2); text-decoration: none; padding: 8px 0; white-space: nowrap; }
@@ -230,6 +231,9 @@ body[data-view="report"] :is(.intro, #recentWrap, #how, #checks, #agencies, .top
 .sec { scroll-margin-top: calc(var(--header) + 72px); }
 .page-next { display: flex; justify-content: flex-end; margin: 8px 0 40px; }
 .page-next:empty { display: none; }
+.report-tabs svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.report-tabs a { display: inline-flex; align-items: center; gap: 8px; }
+.swipe-hint { display: none; margin: 0 0 8px; font-size: 13px; color: var(--muted); }
 
 .sec { margin-bottom: 20px; padding: 28px; background: var(--paper); border: 1px solid var(--rule); border-radius: 18px; box-shadow: var(--shadow-sm); }
 .sec > header { margin-bottom: 20px; }
@@ -407,7 +411,7 @@ tr.you .meter i { background: var(--accent); }
 .chat-chip:hover { border-color: var(--accent); background: var(--accent-bg); }
 .chat-compose { display: flex; gap: 8px; align-items: flex-end; margin: 0 12px; padding: 8px 8px 8px 14px; background: var(--paper); border: 1px solid var(--rule-strong); border-radius: 14px; }
 .chat-compose:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(8, 128, 111, .15); }
-.chat-compose textarea { flex: 1; min-height: 28px; max-height: 160px; padding: 6px 0; border: 0; outline: none; resize: none; background: transparent; font: inherit; font-size: 15px; }
+.chat-compose textarea { flex: 1; min-height: 28px; max-height: 160px; padding: 6px 0; border: 0; outline: none; resize: none; overflow-y: hidden; background: transparent; font: inherit; font-size: 16px; }
 .chat-send { flex: none; width: 38px; height: 38px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
 .chat-send:disabled { opacity: .5; cursor: progress; }
 .chat-foot { padding: 8px 16px 12px; font-size: 12px; color: var(--muted); text-align: center; }
@@ -422,7 +426,7 @@ tr.you .meter i { background: var(--accent); }
 .agent-gh .sub { margin: 0; }
 .agent-gh .field { margin: 0; }
 .agent-gh .btn.large { width: 100%; }
-.agent-changes summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+.agent-changes summary { padding: 10px 0; cursor: pointer; font-weight: 650; color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .chat-typing i { animation: none; } }
 @media (max-width: 960px) { .agent-room { grid-template-columns: minmax(0, 1fr); } .chat { min-height: 440px; } }
 
@@ -447,9 +451,8 @@ tr.you .meter i { background: var(--accent); }
   /* the section menu becomes a strip under the header */
   .report-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .report-nav { position: static; top: auto; z-index: 10; display: flex; gap: 4px; max-height: none; margin: 0 -24px 16px; padding: 8px 24px; overflow-x: auto; scrollbar-width: none; background: var(--paper); border: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
-  .nav-group { display: contents; }
-  .nav-group > p { display: none; }
-  .nav-group ul { display: contents; }
+  .report-nav > p { display: none; }
+  .report-nav ul { display: contents; }
   .report-nav a { white-space: nowrap; border-left: 0; border-radius: var(--radius); padding: 8px 12px; }
 }
 @media (max-width: 640px) {
@@ -478,6 +481,21 @@ tr.you .meter i { background: var(--accent); }
   .check .eff { display: none; }
   .check-body { padding-left: 0; }
   .fixlist > li { grid-template-columns: 32px minmax(0, 1fr); }
+
+  /* the report's pages become an app-style bar at the bottom of the screen */
+  .report-tabs { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 25; margin: 0; border-bottom: 0; box-shadow: 0 -6px 20px rgba(10, 22, 48, .08); padding-bottom: env(safe-area-inset-bottom); }
+  .report-tabs .wrap { display: grid; grid-template-columns: repeat(var(--tabs, 4), minmax(0, 1fr)); gap: 0; padding: 0; overflow: visible; }
+  .report-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 60px; padding: 6px 2px; font-size: 12px; line-height: 1.2; text-align: center; white-space: normal; border-bottom: 0; border-top: 3px solid transparent; }
+  .report-tabs a[aria-current="page"] { border-top-color: var(--accent); background: var(--accent-bg); }
+  .report-tabs a.tab-fix[aria-current="page"] { color: #fff; background: var(--accent); border-radius: 0; }
+  .report-tabs svg { width: 22px; height: 22px; }
+  .report { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body[data-view="report"] .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .report-summary { margin-bottom: 16px; }
+  .swipe-hint { display: block; }
+  .chat-pick select { font-size: 16px; }
+  .chat { min-height: 0; max-height: none; }
+  .chat-log { max-height: 60vh; }
   .fixlist .worth { grid-column: 2; text-align: left; }
   .agent-ask-row { flex-direction: column; }
 }

@@ -300,9 +300,13 @@ function chatPanel(send, again) {
   const log = h('div', { class: 'chat-log', role: 'log', 'aria-label': 'Conversation with the agent' }, S.chat.map(bubble));
   const off = noAi();
   const input = h('textarea', { id: 'agentAsk', rows: '1', maxlength: '300', disabled: off, 'aria-describedby': off ? 'agentNoAi' : null,
-    placeholder: off ? 'Requests in your own words need an AI model' : 'Ask for a change in your own words…', 'aria-label': 'Ask the agent for a change' });
+    placeholder: off ? 'Needs an AI model' : 'Ask for a change…', 'aria-label': 'Ask the agent for a change' });
   const btn = h('button', { class: 'chat-send', type: 'submit', 'aria-label': 'Send', text: '↑', disabled: off });
-  const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 160)}px`; };
+  const grow = () => {
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
+    input.style.overflowY = input.scrollHeight > 160 ? 'auto' : 'hidden';
+  };
   input.addEventListener('input', grow);
   const form = h('form', { class: off ? 'chat-compose is-off' : 'chat-compose', onsubmit: async (e) => {
     e.preventDefault();

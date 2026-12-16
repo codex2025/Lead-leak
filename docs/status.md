@@ -22,8 +22,13 @@ folder with the Vercel CLI, not from git.
   Details). The score summary shows on the first page; each page has its own section menu and a "Next"
   button. The address keeps the page (`#p-agent`, `#ranking`), so back, reload and links work. Printing
   still shows every page. Checked in the browser at 1280 and 375 wide.
-- Live check 2026-12-16: `OPENROUTER_API_KEY` is on Vercel and offered, but the live build was older than
-  `792efcc`, so the agent stopped at 60 seconds. Needs a redeploy from this folder.
+- Live check 2026-12-16: OpenRouter works on the live site after deploying `28914f4` (prepare 34 s, a chat
+  request 9 s).
+- Phones (2026-12-16, for the expo): on screens up to 640 wide the report's pages are an app-style bar at the
+  bottom with icons; a page opens at its content; the section strip under each page scrolls sideways; wide
+  tables say "Swipe the table sideways"; the chat box and model menu use 16px text so iPhones do not zoom;
+  small links got bigger tap areas. Checked at 360, 375, 390 and 430 wide: no sideways scrolling on any
+  page, the whole check and the agent chat (paste path, OpenRouter) used on a phone-sized screen.
 - Laptop model for the live site: `npm run share-model` (`scripts/share-model.mjs`, gate in `lib/gate.js`,
   tested in `test/gate.test.mjs`) starts a key-checking gate and a Cloudflare quick tunnel. cloudflared
   2026.12.0 is installed. **Not working yet:** on 2026-12-16 the tunnel registered but Cloudflare never

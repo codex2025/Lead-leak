@@ -26,6 +26,7 @@ Facts an agent cannot work out from the code. Add to it; do not let it go stale.
 | ~~Say "our AI agent", not "our AI model"~~ Show the model's maker and name with a badge in the agent chat | Owner asked for a ChatGPT-like chat page that shows which model is working (2026-12-16). Badges are our own lettered marks in `public/img/models/`; official logos can replace the files |
 | The agent's change requests are a chat (`chatPanel` in `public/js/agent.js`) | Owner's demo plan: ask for changes like in ChatGPT, then preview and publish |
 | GitHub: the fixes are committed straight to the default branch after approval in LeadLeak | Owner's choice (2026-12-16). The preview and approval happen in LeadLeak before the push; "Undo this push" restores the file. The owner pastes a fine-grained token for one repository; it is never stored |
+| On phones the report's tabs are a bottom bar | Expo visitors test the live link on their phones (2026-12-16); a tab strip at the top ran off the screen |
 | One page per group of functions in the report, chosen with tabs | Owner found everything on one page too much (2026-12-16). The groups are the old menu groups, with Fix it for me as its own page |
 | The laptop model is shared through a gate that checks a key, never by exposing Ollama directly | Ollama has no password; anyone with the tunnel address could use or change the models |
 | The committed code is rebuilt on the server from the approved changes | The browser never sends raw HTML to commit, so a tampered request cannot push script |

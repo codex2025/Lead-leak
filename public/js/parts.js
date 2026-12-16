@@ -22,6 +22,24 @@ export function reportHead({ kind, title, meta, actions, figures, verdict, notes
 let watcher = null;
 let router = null;
 
+// Small line icons for the page tabs (shown above the label on phones).
+const ICONS = {
+  results: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  fixes: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
+  agent: 'M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z',
+  details: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',
+};
+function icon(id) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', ICONS[id] || ICONS.details);
+  svg.append(path);
+  return svg;
+}
+
 /**
  * The report: the summary on top, then one page per group of functions, chosen with tabs under the
  * summary. The address keeps the place (#p-agent for a page, #ranking for a section), so back,
@@ -36,7 +54,8 @@ export function layout(head, groups, sections) {
   pages.forEach((p, i) => p.items.forEach(([id]) => pageOf.set(id, i)));
 
   const tabs = h('nav', { class: 'report-tabs', 'aria-label': 'Report pages' },
-    h('div', { class: 'wrap' }, pages.map((p) => h('a', { href: `#p-${p.id}`, class: p.id === 'agent' ? 'tab-fix' : '', text: p.title }))));
+    h('div', { class: 'wrap' }, pages.map((p) => h('a', { href: `#p-${p.id}`, class: p.id === 'agent' ? 'tab-fix' : '' }, icon(p.id), h('span', { text: p.title })))));
+  tabs.style.setProperty('--tabs', String(pages.length));
   const tabLinks = [...tabs.querySelectorAll('a')];
   // The score summary belongs to the first page; the title, buttons and tabs stay on every page.
   const summary = h('div', { class: 'wrap report-summary' }, [...head.querySelectorAll(':scope > .figures, :scope > .verdict, :scope > .notes')]);
@@ -95,7 +114,12 @@ export function layout(head, groups, sections) {
     show(byPage >= 0 ? byPage : pageOf.has(id) ? pageOf.get(id) : Math.max(0, current));
     if (!scroll) return;
     if (pageOf.has(id) && pages[current].items.length > 1) byId.get(id).scrollIntoView();
-    else if (byPage >= 0 || pageOf.has(id)) window.scrollTo({ top: 0 });
+    else if (byPage >= 0 || pageOf.has(id)) {
+      // Phones: the tabs are at the bottom, so open the page at its content, not at the site name.
+      const phone = matchMedia('(max-width: 640px)').matches && current > 0;
+      const header = document.querySelector('.masthead')?.offsetHeight || 64;
+      window.scrollTo({ top: phone ? Math.max(0, body.getBoundingClientRect().top + scrollY - header - 8) : 0, behavior: 'instant' });
+    }
   }
 
   if (watcher) removeEventListener('scroll', watcher);
@@ -121,8 +145,10 @@ export function section(id, title, note, ...body) {
 export const meter = (score) => h('span', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.max(2, score)}%` }));
 
 export function table(className, label, head, rows) {
-  return h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': label },
+  const wrap = h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': label },
     h('table', { class: `data ${className}` }, h('thead', {}, h('tr', {}, head)), h('tbody', {}, rows)));
+  // Wide tables scroll sideways on phones; say so, since a phone shows no scroll bar.
+  return className.includes('matrix') ? [h('p', { class: 'swipe-hint', text: 'Swipe the table sideways to see every website →' }), wrap] : wrap;
 }
 
 export function fixList(items) {
