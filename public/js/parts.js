@@ -20,51 +20,96 @@ export function reportHead({ kind, title, meta, actions, figures, verdict, notes
 }
 
 let watcher = null;
+let router = null;
 
 /**
- * The report page: the summary on top, then a section menu beside the sections (a strip of links on
- * phones). groups: [{ title, items: [[id, label], …] }]; items whose section is missing are left out.
+ * The report: the summary on top, then one page per group of functions, chosen with tabs under the
+ * summary. The address keeps the place (#p-agent for a page, #ranking for a section), so back,
+ * reload and shared links open the same page. A menu beside the page lists its sections (a strip of
+ * links on phones). groups: [{ id, title, items: [[id, label], …] }]; missing sections are left out.
  */
 export function layout(head, groups, sections) {
   const present = sections.filter(Boolean);
-  const ids = new Set(present.map((s) => s.id));
-  const links = new Map();
-  const nav = h('nav', { class: 'report-nav', 'aria-label': 'Report sections' },
-    groups.map((g) => {
-      const items = g.items.filter(([id]) => ids.has(id));
-      if (!items.length) return null;
-      return h('div', { class: 'nav-group' }, h('p', { text: g.title }),
-        h('ul', {}, items.map(([id, label]) => {
-          const a = h('a', { href: `#${id}`, text: label, class: id === 'fixit' ? 'nav-fix' : '' });
-          links.set(id, a);
-          return h('li', {}, a);
-        })));
-    }));
+  const byId = new Map(present.map((s) => [s.id, s]));
+  const pages = groups.map((g) => ({ ...g, items: g.items.filter(([id]) => byId.has(id)) })).filter((g) => g.items.length);
+  const pageOf = new Map();
+  pages.forEach((p, i) => p.items.forEach(([id]) => pageOf.set(id, i)));
 
-  // Mark the section being read (the last one whose top has passed the line under the header), so
-  // the reader always knows where they are. The first section is marked until then.
-  if (watcher) removeEventListener('scroll', watcher);
+  const tabs = h('nav', { class: 'report-tabs', 'aria-label': 'Report pages' },
+    h('div', { class: 'wrap' }, pages.map((p) => h('a', { href: `#p-${p.id}`, class: p.id === 'agent' ? 'tab-fix' : '', text: p.title }))));
+  const tabLinks = [...tabs.querySelectorAll('a')];
+  // The score summary belongs to the first page; the title, buttons and tabs stay on every page.
+  const summary = h('div', { class: 'wrap report-summary' }, [...head.querySelectorAll(':scope > .figures, :scope > .verdict, :scope > .notes')]);
+  const nav = h('nav', { class: 'report-nav', 'aria-label': 'On this page' });
+  const next = h('div', { class: 'page-next' });
+  const main = h('div', { class: 'report-main' }, present, next);
+  const body = h('div', { class: 'wrap report-body' }, nav, main);
+  const links = new Map();
+  let current = -1;
+
+  // Mark the section being read on the current page (the last one whose top has passed the line
+  // under the header), so the reader always knows where they are.
   let queued = false;
   const mark = () => {
     queued = false;
-    const line = 160;
-    let current = present[0];
-    for (const s of present) if (s.getBoundingClientRect().top <= line) current = s;
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = present[present.length - 1];
+    const shown = present.filter((s) => !s.hidden);
+    let at = shown[0];
+    for (const s of shown) if (s.getBoundingClientRect().top <= 240) at = s;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) at = shown[shown.length - 1];
     links.forEach((a, id) => {
-      if (id === current?.id) {
+      if (id === at?.id) {
         if (!a.hasAttribute('aria-current')) {
           a.setAttribute('aria-current', 'true');
-          // On phones the menu is a sideways strip: keep the marked link in view without moving the page.
           if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, a.offsetLeft - 16) });
         }
       } else a.removeAttribute('aria-current');
     });
   };
+
+  function show(i) {
+    if (i === current) return;
+    current = i;
+    const page = pages[i];
+    const on = new Set(page.items.map(([id]) => id));
+    present.forEach((s) => { s.hidden = !on.has(s.id); });
+    tabLinks.forEach((a, j) => { if (j === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    tabLinks[i].scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    links.clear();
+    nav.replaceChildren(h('p', { text: page.title }), h('ul', {}, page.items.map(([id, label]) => {
+      const a = h('a', { href: `#${id}`, text: label, class: id === 'fixit' ? 'nav-fix' : '' });
+      links.set(id, a);
+      return h('li', {}, a);
+    })));
+    nav.hidden = page.items.length < 2;
+    body.classList.toggle('single', page.items.length < 2);
+    summary.hidden = i !== 0;
+    const after = pages[i + 1];
+    next.replaceChildren(after ? h('a', { class: 'btn', href: `#p-${after.id}`, text: `Next: ${after.title} →` }) : null);
+    requestAnimationFrame(mark);
+  }
+
+  /** Opens the page the address points at; scrolls to the section, or to the top for a page. */
+  function route(scroll) {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const byPage = pages.findIndex((p) => `p-${p.id}` === id);
+    show(byPage >= 0 ? byPage : pageOf.has(id) ? pageOf.get(id) : Math.max(0, current));
+    if (!scroll) return;
+    if (pageOf.has(id) && pages[current].items.length > 1) byId.get(id).scrollIntoView();
+    else if (byPage >= 0 || pageOf.has(id)) window.scrollTo({ top: 0 });
+  }
+
+  if (watcher) removeEventListener('scroll', watcher);
+  if (router) removeEventListener('hashchange', router);
   watcher = () => { if (!queued) { queued = true; requestAnimationFrame(mark); } };
+  router = () => route(true);
   addEventListener('scroll', watcher, { passive: true });
-  requestAnimationFrame(mark);
-  return [head, h('div', { class: 'wrap report-body' }, nav, h('div', { class: 'report-main' }, present))];
+  addEventListener('hashchange', router);
+  current = -1;
+  route(false);
+  if (pageOf.has(location.hash.slice(1)) && pages[current].items.length > 1) {
+    requestAnimationFrame(() => byId.get(location.hash.slice(1))?.scrollIntoView());
+  }
+  return [head, tabs, summary, body];
 }
 
 export function section(id, title, note, ...body) {

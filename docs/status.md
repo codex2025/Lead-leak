@@ -17,6 +17,13 @@ folder with the Vercel CLI, not from git.
 - With no AI model set up (the live site today: only `SERPER_API_KEY` is set on Vercel), the chat box is
   switched off with a note instead of failing on each request. `api/agent.js` may run 120 seconds, since
   OpenRouter's free models take 50 to 70 seconds to write page text.
+- Report pages (2026-12-16): the report is no longer one long page. Tabs under the site name open one
+  page per group: Your results, Fix list, Fix it for me, Details (a single-site check has Your results and
+  Details). The score summary shows on the first page; each page has its own section menu and a "Next"
+  button. The address keeps the page (`#p-agent`, `#ranking`), so back, reload and links work. Printing
+  still shows every page. Checked in the browser at 1280 and 375 wide.
+- Live check 2026-12-16: `OPENROUTER_API_KEY` is on Vercel and offered, but the live build was older than
+  `792efcc`, so the agent stopped at 60 seconds. Needs a redeploy from this folder.
 - Laptop model for the live site: `npm run share-model` (`scripts/share-model.mjs`, gate in `lib/gate.js`,
   tested in `test/gate.test.mjs`) starts a key-checking gate and a Cloudflare quick tunnel. cloudflared
   2026.12.0 is installed. **Not working yet:** on 2026-12-16 the tunnel registered but Cloudflare never

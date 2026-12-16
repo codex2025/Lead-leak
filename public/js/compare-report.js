@@ -139,7 +139,7 @@ export function renderComparison(data) {
     title: me.host,
     meta: `${s ? `Search: “${s.query}” · ` : ''}${longDate(data.comparedAt)}`,
     actions: [
-      h('a', { class: 'btn primary', href: '#fixit', text: 'Fix it for me' }),
+      h('a', { class: 'btn primary', href: '#p-agent', text: 'Fix it for me' }),
       h('button', { class: 'btn', type: 'button', text: 'Download PDF', onclick: (e) => downloadPdf(data, e.currentTarget) }),
       h('a', { class: 'btn', href: 'https://wa.me/?text=' + encodeURIComponent(whatsappText(data)), target: '_blank', rel: 'noopener', text: 'Send on WhatsApp' }),
       h('button', { class: 'btn', type: 'button', text: 'Copy link', onclick: () => copy(location.href, 'Link copied') }),
@@ -156,9 +156,10 @@ export function renderComparison(data) {
   });
 
   const groups = [
-    { title: 'Your results', items: [['since', 'Since last check'], ['ranking', 'Ranking'], ['missing', 'What you are missing'], ['offers', 'Side by side']] },
-    { title: 'What to do', items: [['fixes', 'Fix list'], ['fixit', 'Fix it for me']] },
-    { title: 'Details', items: [['why', 'Why they lead'], ['google', 'Google results'], ['details', 'All findings']] },
+    { id: 'results', title: 'Your results', items: [['since', 'Since last check'], ['ranking', 'Ranking'], ['missing', 'What you are missing'], ['offers', 'Side by side']] },
+    { id: 'fixes', title: 'Fix list', items: [['fixes', 'Fix list']] },
+    { id: 'agent', title: 'Fix it for me', items: [['fixit', 'Fix it for me']] },
+    { id: 'details', title: 'Details', items: [['why', 'Why they lead'], ['google', 'Google results'], ['details', 'All findings']] },
   ];
 
   $('#report').replaceChildren(...layout(head, groups, [

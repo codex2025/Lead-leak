@@ -99,7 +99,7 @@ function restoreReport() {
     showReport();
     // Return to the assistant if that is where the work was.
     const agent = JSON.parse(sessionStorage.getItem('ll_agent') || 'null');
-    if (agent && agent.phase !== 'connect') setTimeout(() => $('#fixit')?.scrollIntoView(), 300);
+    if (agent && agent.phase !== 'connect' && !location.hash) location.hash = 'p-agent';
     return true;
   } catch { return false; }
 }
@@ -140,6 +140,7 @@ async function runScan(raw) {
   if (needUrl(value)) return;
   const data = await request('/api/scan?url=' + encodeURIComponent(value), value.replace(/^https?:\/\//i, '').replace(/\/$/, ''), false);
   if (!data) return;
+  history.replaceState(null, '', location.pathname + location.search); // a new report opens on its first page
   renderScanReport(data);
   showReport();
   saveRecent(data);

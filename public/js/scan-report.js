@@ -88,8 +88,8 @@ export function renderScanReport(r) {
   ]);
 
   const groups = [
-    { title: 'Your results', items: [['fix', 'Fix these first'], ['areas', 'Score by area']] },
-    { title: 'Details', items: [['findings', 'All findings'], ['value', 'What it could be worth']] },
+    { id: 'results', title: 'Your results', items: [['fix', 'Fix these first'], ['areas', 'Score by area']] },
+    { id: 'details', title: 'Details', items: [['findings', 'All findings'], ['value', 'What it could be worth']] },
   ];
   $('#report').replaceChildren(...layout(head, groups, [
     section('fix', 'Fix these first', 'The three that matter most.',

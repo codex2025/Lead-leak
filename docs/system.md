@@ -49,7 +49,7 @@ Other AI agents (optional) through WordPress MCP: read and prepare previews only
 | `public/app.html` | The checker at `/app` (Vercel `cleanUrls`; the dev server does the same) |
 | `public/js/auth.js` | Google sign-in in the browser; `authFetch` adds the sign-in to every check |
 | `public/js/main.js` | Checker and report screens (`body[data-view]`), the form flows, keeping the report for the tab |
-| `public/js/parts.js` | Report building blocks; `layout()` makes the section menu and marks the section being read |
+| `public/js/parts.js` | Report building blocks; `layout()` makes one page per group (tabs, routing by `#p-…` or a section id), the section menu, and marks the section being read |
 | `public/style.css` | All colours as variables at the top; no framework |
 
 ## The WordPress connector
