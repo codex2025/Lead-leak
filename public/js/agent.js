@@ -286,20 +286,25 @@ function chatHead(again) {
   return h('div', { class: 'chat-head' }, logo(info),
     h('div', { class: 'chat-head-text' },
       h('b', { text: 'LeadLeak agent' }),
-      h('span', { text: info.model ? `Working with ${info.maker.name} · ${info.model}${info.local ? ', on this computer' : ''}` : 'Ready-made wording when no AI is available' })),
+      h('span', { text: info.model ? `Working with ${info.maker.name} · ${info.model}${info.local ? ', on this computer' : ''}` : noAi() ? 'No AI model is switched on here, so only ready-made wording is used' : 'Ready-made wording when no AI is available' })),
     pick);
 }
+
+// The server offers no model at all: typed requests cannot work, so the box says so instead of failing.
+const noAi = () => Array.isArray(choices) && choices.length === 0;
 
 const SUGGEST = ['Add a Pongal offer banner', 'Add a question about EMI', 'Make the WhatsApp message friendlier'];
 
 /** The conversation: your requests, the agent's answers, and a box to type in. */
 function chatPanel(send, again) {
   const log = h('div', { class: 'chat-log', role: 'log', 'aria-label': 'Conversation with the agent' }, S.chat.map(bubble));
-  const input = h('textarea', { id: 'agentAsk', rows: '1', maxlength: '300', placeholder: 'Ask for a change in your own words…', 'aria-label': 'Ask the agent for a change' });
-  const btn = h('button', { class: 'chat-send', type: 'submit', 'aria-label': 'Send', text: '↑' });
+  const off = noAi();
+  const input = h('textarea', { id: 'agentAsk', rows: '1', maxlength: '300', disabled: off, 'aria-describedby': off ? 'agentNoAi' : null,
+    placeholder: off ? 'Requests in your own words need an AI model' : 'Ask for a change in your own words…', 'aria-label': 'Ask the agent for a change' });
+  const btn = h('button', { class: 'chat-send', type: 'submit', 'aria-label': 'Send', text: '↑', disabled: off });
   const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 160)}px`; };
   input.addEventListener('input', grow);
-  const form = h('form', { class: 'chat-compose', onsubmit: async (e) => {
+  const form = h('form', { class: off ? 'chat-compose is-off' : 'chat-compose', onsubmit: async (e) => {
     e.preventDefault();
     const text = input.value.trim();
     if (!text || btn.disabled) return;
@@ -318,14 +323,15 @@ function chatPanel(send, again) {
     again();
   } }, input, btn);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
-  const chips = S.chat.length < 2 ? h('div', { class: 'chat-chips' },
+  const chips = !off && S.chat.length < 2 ? h('div', { class: 'chat-chips' },
     SUGGEST.map((t) => h('button', { type: 'button', class: 'chat-chip', text: t, onclick: () => { input.value = t; form.requestSubmit(); } }))) : null;
   requestAnimationFrame(() => {
     log.scrollTop = log.scrollHeight;
     if (S.focusChat) { S.focusChat = false; input.focus(); }
   });
   return h('section', { class: 'chat', 'aria-label': 'Chat with the agent' }, chatHead(again), log, chips, form,
-    h('p', { class: 'chat-foot', text: 'The agent only uses facts from your website or from you. It will not invent offers, prices or promises.' }));
+    off ? h('p', { id: 'agentNoAi', class: 'chat-foot chat-off', text: 'No AI model is switched on for this website yet. The ready-made fixes still work: open the preview and publish them.' })
+      : h('p', { class: 'chat-foot', text: 'The agent only uses facts from your website or from you. It will not invent offers, prices or promises.' }));
 }
 
 /* ---- 3. preview, change requests, approval ------------------------------------------------------- */

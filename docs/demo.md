@@ -35,6 +35,21 @@ For a website that is not WordPress, use "My website is not on WordPress": previ
 If the site deploys from GitHub, connect the repository on the right, then **Approve and push to main**.
 Use your own test repository for this, never a client's. Paste the token yourself.
 
+## Let the live site use the laptop model (optional)
+
+`npm run share-model` puts a key-checking gate in front of Ollama (`lib/gate.js`) and opens a Cloudflare
+quick tunnel to it. Only chat requests with the key get through; Ollama's other commands are blocked.
+
+1. Once: add `OLLAMA_TUNNEL_KEY` to `.env.local`, a random value of at least 32 characters.
+2. Open Ollama, then run `npm run share-model` and keep the window open.
+3. On Vercel (Production) set `LLM_BASE_URL` to the address it prints plus `/v1`, `LLM_MODEL` to
+   `qwen2.5:7b` and `LLM_API_KEY` to the same value as `OLLAMA_TUNNEL_KEY`. Then redeploy.
+
+A quick tunnel gets a new address on every start, works only while the laptop is awake, and has no
+uptime promise. On 2026-12-16 Cloudflare registered the tunnel but never published its address, so it
+could not be used. For a fixed, reliable address, a named tunnel needs a free Cloudflare account and a
+domain on Cloudflare.
+
 ## Honest answers to likely questions
 
 - **Did you build the model?** No. We built the agent. It runs on an open model (Qwen 2.5 7B) today and

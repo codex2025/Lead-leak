@@ -14,6 +14,14 @@ folder with the Vercel CLI, not from git.
   model's maker badge and name (NVIDIA Nemotron via OpenRouter, Qwen on this computer); suggestion chips;
   the preview, changes and Approve sit beside the chat. Tried in the browser at 1280 and 375 wide on the
   paste path with OpenRouter; the WordPress preview screen was drawn with stand-in data.
+- With no AI model set up (the live site today: only `SERPER_API_KEY` is set on Vercel), the chat box is
+  switched off with a note instead of failing on each request. `api/agent.js` may run 120 seconds, since
+  OpenRouter's free models take 50 to 70 seconds to write page text.
+- Laptop model for the live site: `npm run share-model` (`scripts/share-model.mjs`, gate in `lib/gate.js`,
+  tested in `test/gate.test.mjs`) starts a key-checking gate and a Cloudflare quick tunnel. cloudflared
+  2026.12.0 is installed. **Not working yet:** on 2026-12-16 the tunnel registered but Cloudflare never
+  published the trycloudflare address (NXDOMAIN for minutes, error 530 when sent straight to Cloudflare).
+- The OpenRouter key in `.env.local` works (checked 2026-12-16) but is not on Vercel yet.
 - GitHub publishing (`lib/github.js`, actions `gh_connect`, `gh_publish`, `gh_undo`): for sites that are not
   WordPress, the owner connects a repository with a fine-grained token, approves, and the fixes are
   committed to the default branch between `<!-- LeadLeak start/end -->` markers. Undo restores the file.

@@ -26,6 +26,7 @@ Facts an agent cannot work out from the code. Add to it; do not let it go stale.
 | ~~Say "our AI agent", not "our AI model"~~ Show the model's maker and name with a badge in the agent chat | Owner asked for a ChatGPT-like chat page that shows which model is working (2026-12-16). Badges are our own lettered marks in `public/img/models/`; official logos can replace the files |
 | The agent's change requests are a chat (`chatPanel` in `public/js/agent.js`) | Owner's demo plan: ask for changes like in ChatGPT, then preview and publish |
 | GitHub: the fixes are committed straight to the default branch after approval in LeadLeak | Owner's choice (2026-12-16). The preview and approval happen in LeadLeak before the push; "Undo this push" restores the file. The owner pastes a fine-grained token for one repository; it is never stored |
+| The laptop model is shared through a gate that checks a key, never by exposing Ollama directly | Ollama has no password; anyone with the tunnel address could use or change the models |
 | The committed code is rebuilt on the server from the approved changes | The browser never sends raw HTML to commit, so a tampered request cannot push script |
 | The demo shop got its own theme (`wordpress-demo/metro-mart`, Metro Digital Mart) | The owner found the old shop "very odd" and chose a professional theme for a made-up shop (2026-12-16). It deliberately leaves contact gaps for LeadLeak to find. We do not clone real businesses' sites |
 | Interface: navy (`#0c2d57`) for brand and buttons, teal (`#0b7285`) for "you" and the next step, status as labelled tints | The owner found the old look hard to navigate and asked for simple, professional and easy to use (2026-12-16). Colours live as variables at the top of `public/style.css` |
@@ -71,5 +72,8 @@ Free check; ₹999 one-time fix; ₹299 a month "Watch" (weekly recheck, competi
 - Publishing replaces the live changes, so `prepare` must start from what is already live
   (`mergeChanges`).
 - Some large shops (Reliance Digital, Croma) refuse automated visits with HTTP 403.
+- cloudflared prints the trycloudflare address before the tunnel is registered; wait for "Registered tunnel
+  connection". A new address can stay NXDOMAIN, and the "not found" answer gets cached.
+- After `winget install`, the new program is not on PATH in an already open terminal; use its full path.
 - Hostinger shell commands chained into one long call can time out; run upload, reset and activate separately.
 - In the demo theme, a rule like `.mm-entry > .mm-full { padding: 0 }` wipes the section padding; zero only left and right.

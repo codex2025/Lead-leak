@@ -36,6 +36,7 @@ Other AI agents (optional) through WordPress MCP: read and prepare previews only
 | `lib/instruct.js` | Turns the owner's words into a fixed set of actions, with guards |
 | `lib/verify.js` | Checks the site after publishing; the agent undoes if it got worse |
 | `lib/paste.js` | Preview and paste-in code for sites that are not WordPress |
+| `lib/gate.js`, `scripts/share-model.mjs` | Key-checking gate in front of Ollama and a Cloudflare quick tunnel (`npm run share-model`) |
 | `lib/github.js` | Commits the paste-in code to the owner's GitHub repository (default branch) and undoes it |
 | `public/js/agent.js` | Fix it for me screens; the chat with the agent and model badges (`public/img/models/`) |
 | `wordpress-demo/` | The demo shop's theme and home page (not part of the product) |
