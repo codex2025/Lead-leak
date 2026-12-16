@@ -3,12 +3,24 @@
 Last updated 2026-12-16 (handover: see [handoff.md](handoff.md)). Branch `mvp-compare`. `main` is older. Production is deployed from the local
 folder with the Vercel CLI, not from git.
 
-## Committed and deployed (`4e21c2b`)
+## Committed and deployed (`fe27682` on `mvp-compare`, deployed 2026-12-16; sign-in off until Firebase is set up)
 
 - Single-site check, competitor comparison, competitor search, PDF report.
 - "Fix it for me" for WordPress: connect, plan, preview, publish, undo, "Since your last check".
 
 ## Built and tested, not yet committed or deployed
+
+- Agent chat (2026-12-16, third session): change requests are a chat with the agent. Each answer shows the
+  model's maker badge and name (NVIDIA Nemotron via OpenRouter, Qwen on this computer); suggestion chips;
+  the preview, changes and Approve sit beside the chat. Tried in the browser at 1280 and 375 wide on the
+  paste path with OpenRouter; the WordPress preview screen was drawn with stand-in data.
+- GitHub publishing (`lib/github.js`, actions `gh_connect`, `gh_publish`, `gh_undo`): for sites that are not
+  WordPress, the owner connects a repository with a fine-grained token, approves, and the fixes are
+  committed to the default branch between `<!-- LeadLeak start/end -->` markers. Undo restores the file.
+  Tested with a stand-in GitHub (`test/github.test.mjs`). **Not yet tried on a real repository.**
+- Demo shop theme `wordpress-demo/metro-mart` (Metro Digital Mart) is live on the demo subdomain; the
+  home page content is `wordpress-demo/home-page.html`. Check on 2026-12-16 with "laptops under 50000",
+  Chennai: 6th of 6, score 75, 7 fixes, leader 96.
 
 - The agent reads the site's pages and follows instructions (`lib/instruct.js`).
 - Guards: no numbers, offers or quality claims that neither the site nor the owner gave.
@@ -35,7 +47,7 @@ folder with the Vercel CLI, not from git.
   links go to `/app`. Checked in the browser at 1280 and 375 wide **with sign-in switched off**.
   **Not yet tried with a real Firebase project**: the owner must create it (see handoff, keys table).
 
-Tested: `npm test` (60 pass); the whole WordPress flow on a local WordPress with the local model
+Tested: `npm test` (65 pass); the whole WordPress flow on a local WordPress with the local model
 (score 55 to 84, undo back to 55, lead counts, about 12 seconds to prepare once the model is loaded);
 the paste path and preview in the browser; the WordPress screens with stand-in server answers.
 

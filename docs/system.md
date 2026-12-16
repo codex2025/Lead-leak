@@ -28,7 +28,7 @@ Other AI agents (optional) through WordPress MCP: read and prepare previews only
 | File | Job |
 |---|---|
 | `api/scan.js`, `api/compare.js`, `api/discover.js` | Scan one site, compare sites, find competitors (Serper) |
-| `api/agent.js` | Agent endpoint: models, connect, prepare, revise, publish, undo, stats, code, code_revise |
+| `api/agent.js` | Agent endpoint: models, connect, prepare, revise, publish, undo, stats, code, code_revise, gh_connect, gh_publish, gh_undo |
 | `api/preview.js` | Sandboxed preview of a page that is not on WordPress |
 | `lib/analyze.js` | 27 checks, weights and score. Rules only, no AI |
 | `lib/compare.js`, `lib/offers.js` | Comparison on checks every site can be measured on; features competitors offer |
@@ -36,6 +36,9 @@ Other AI agents (optional) through WordPress MCP: read and prepare previews only
 | `lib/instruct.js` | Turns the owner's words into a fixed set of actions, with guards |
 | `lib/verify.js` | Checks the site after publishing; the agent undoes if it got worse |
 | `lib/paste.js` | Preview and paste-in code for sites that are not WordPress |
+| `lib/github.js` | Commits the paste-in code to the owner's GitHub repository (default branch) and undoes it |
+| `public/js/agent.js` | Fix it for me screens; the chat with the agent and model badges (`public/img/models/`) |
+| `wordpress-demo/` | The demo shop's theme and home page (not part of the product) |
 | `lib/llm.js` | Which models are offered (laptop, OpenRouter, OpenCode), the call, the fallback |
 | `lib/wp.js` | Calls the plugin, https only |
 | `lib/safeFetch.js` | The only way the server fetches a website (blocks private networks) |

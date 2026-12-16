@@ -1,7 +1,8 @@
 // POST /api/agent  { action, site, key, ... }  ->  JSON
 // The fix agent. WordPress actions: connect, prepare, revise, publish, undo, stats.
 // Other websites (no connector): code, code_revise.
-// The connection key is used for the one request and never stored or logged.
+// Websites deployed from GitHub: gh_connect, gh_publish, gh_undo (fixes committed to the default branch).
+// The connection key and the GitHub token are used for the one request and never stored or logged.
 import { safeFetch, normaliseInput, ScanError } from '../lib/safeFetch.js';
 import { siteOrigin, cleanKey, wpCall } from '../lib/wp.js';
 import { cleanAnalysis, buildFacts, buildPlan, aiWording, buildChanges, describeChanges } from '../lib/agent.js';
@@ -11,6 +12,7 @@ import { pageInfo, cleanDetails, siteFromOwner, pastePlan, pasteRows, cleanChang
 import { llmJson, providers, modelChoices } from '../lib/llm.js';
 import { send, clientIp } from './scan.js';
 import { requireUser } from '../lib/auth.js';
+import { cleanRepo, cleanToken, cleanPath, cleanCommit, ghConnect, ghPublish, ghUndo } from '../lib/github.js';
 
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 30;
@@ -97,10 +99,24 @@ async function pasteRun(body, deps) {
   return answer(buildChanges(plan, w.wording, facts), { plan, ai: w.ai, aiNote: w.reason || '', ...(w.ai ? by() : {}) });
 }
 
+/** Websites deployed from GitHub. The code committed is rebuilt here from the approved changes. */
+async function githubRun(body, deps) {
+  const target = { repo: cleanRepo(body.github?.repo), token: cleanToken(body.github?.token), path: cleanPath(body.github?.path) };
+  const opts = deps.githubFetch ? { fetchImpl: deps.githubFetch } : {};
+  if (body.action === 'gh_connect') return ghConnect(target, opts);
+  if (body.action === 'gh_undo') return ghUndo(target, cleanCommit(body.commit), opts);
+  const page = await deps.readPage(body.site);
+  const info = pageInfo(page.body, page.url);
+  const details = cleanDetails(body.details, info);
+  const blocks = renderBlocks(cleanChanges(body.changes), details, info);
+  return ghPublish(target, blocks, opts);
+}
+
 export async function run(body, call = wpCall, overrides = {}) {
   const deps = { aiWording, instruct, snapshot, readPage, llm: llmJson, ...overrides };
   if (body.action === 'models') return { models: modelChoices() };
   if (body.action === 'code' || body.action === 'code_revise') return pasteRun(body, deps);
+  if (['gh_connect', 'gh_publish', 'gh_undo'].includes(body.action)) return githubRun(body, deps);
 
   const origin = siteOrigin(body.site);
   const key = cleanKey(body.key);

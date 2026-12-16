@@ -1,0 +1,133 @@
+/*
+Theme Name: Metro Mart
+Description: Theme for LeadLeak's made-up demo shop "Metro Digital Mart". The business, products and prices are not real.
+Version: 1.0.3
+Requires at least: 6.4
+Text Domain: metro-mart
+*/
+
+:root {
+  --mm-ink: #111827;
+  --mm-ink-2: #4b5563;
+  --mm-muted: #6b7280;
+  --mm-bg: #ffffff;
+  --mm-soft: #f5f7fb;
+  --mm-line: #e5e7eb;
+  --mm-brand: #e11d48;
+  --mm-brand-dark: #be123c;
+  --mm-navy: #0f172a;
+  --mm-gold: #f59e0b;
+  --mm-radius: 18px;
+  --mm-shadow: 0 10px 30px -12px rgba(15, 23, 42, .25);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--mm-ink); background: var(--mm-bg); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--mm-brand); }
+img { max-width: 100%; height: auto; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; color: var(--mm-navy); }
+.mm-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.wp-site-blocks { padding: 0 !important; }
+.wp-site-blocks > * { margin-block-start: 0 !important; }
+
+/* ---------- top strip and header ---------- */
+.mm-strip { background: var(--mm-navy); color: #e2e8f0; font-size: 14px; }
+.mm-strip .mm-wrap { display: flex; justify-content: space-between; gap: 16px; padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
+.mm-header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--mm-line); }
+.mm-header .mm-wrap { display: flex; align-items: center; gap: 32px; min-height: 72px; }
+.mm-logo { display: flex; align-items: center; gap: 10px; color: var(--mm-navy); font-weight: 800; font-size: 20px; text-decoration: none; letter-spacing: -0.02em; }
+.mm-logo i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--mm-brand); color: #fff; font-style: normal; font-size: 18px; }
+.mm-nav { display: flex; gap: 26px; margin-left: auto; }
+.mm-nav a { color: var(--mm-ink-2); text-decoration: none; font-weight: 600; font-size: 15px; }
+.mm-nav a:hover { color: var(--mm-brand); }
+.mm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 999px; background: var(--mm-brand); color: #fff !important; font-weight: 700; text-decoration: none; border: 0; }
+.mm-btn:hover { background: var(--mm-brand-dark); }
+.mm-btn.ghost { background: #fff; color: var(--mm-navy) !important; border: 1px solid var(--mm-line); }
+.mm-btn.ghost:hover { border-color: var(--mm-navy); }
+
+/* ---------- page content ---------- */
+.mm-main { min-height: 50vh; }
+.mm-page-head { background: var(--mm-soft); border-bottom: 1px solid var(--mm-line); padding: 48px 0 40px; }
+.mm-page-head h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); }
+.mm-entry { padding: 40px 0 72px; font-size: 17px; color: var(--mm-ink-2); }
+.mm-entry > * { max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; }
+.mm-entry > .mm-full { max-width: none; padding-left: 0; padding-right: 0; }
+.home .mm-entry { padding-top: 0; }
+.mm-entry h2 { font-size: 28px; margin-top: 40px; }
+
+/* ---------- home: hero ---------- */
+.mm-hero { background: radial-gradient(700px 360px at 85% 10%, rgba(225, 29, 72, .12), transparent 70%), radial-gradient(600px 320px at 0% 100%, rgba(245, 158, 11, .12), transparent 70%), var(--mm-soft); padding: 72px 0 112px; }
+.mm-hero .mm-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+.mm-kicker { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--mm-line); color: var(--mm-brand); font-weight: 700; font-size: 14px; }
+.mm-hero h1 { font-size: clamp(36px, 5vw, 58px); margin: 18px 0 16px; }
+.mm-hero h1 span { color: var(--mm-brand); }
+.mm-hero p { font-size: 19px; color: var(--mm-ink-2); margin: 0 0 28px; max-width: 34em; }
+.mm-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.mm-art { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.mm-tile { border-radius: var(--mm-radius); padding: 22px; min-height: 170px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--mm-shadow); color: #fff; }
+.mm-tile b { font-size: 20px; }
+.mm-tile small { opacity: .85; font-size: 14px; }
+.mm-tile.t1 { background: linear-gradient(150deg, #1e293b, #0f172a); grid-row: span 2; min-height: 356px; }
+.mm-tile.t2 { background: linear-gradient(150deg, #fb7185, #e11d48); }
+.mm-tile.t3 { background: linear-gradient(150deg, #fbbf24, #f59e0b); color: #1f2937; }
+.mm-device { align-self: center; }
+.mm-phone { width: 92px; height: 170px; border-radius: 18px; border: 5px solid #e2e8f0; background: linear-gradient(160deg, #6366f1, #ec4899); margin: 12px auto; }
+.mm-laptop { width: 120px; height: 72px; border-radius: 8px 8px 0 0; border: 5px solid #fff; background: rgba(255, 255, 255, .25); margin: 0 auto; position: relative; }
+.mm-laptop::after { content: ""; position: absolute; left: -22px; right: -22px; bottom: -14px; height: 9px; border-radius: 0 0 8px 8px; background: #fff; }
+.mm-tv { width: 120px; height: 70px; border-radius: 6px; border: 5px solid #1f2937; background: #fff7ed; margin: 0 auto; }
+
+/* ---------- home: strips and sections ---------- */
+.mm-points { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -36px; position: relative; }
+.mm-point { background: #fff; border: 1px solid var(--mm-line); border-radius: 14px; padding: 18px 20px; box-shadow: var(--mm-shadow); }
+.mm-point b { display: block; color: var(--mm-navy); font-size: 16px; }
+.mm-point span { font-size: 14px; color: var(--mm-muted); }
+.mm-section { padding: 72px 0 0; }
+.mm-section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
+.mm-section-head h2 { margin: 0; font-size: 34px; }
+.mm-section-head p { margin: 6px 0 0; color: var(--mm-muted); }
+.mm-cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.mm-cat { display: block; padding: 28px; border-radius: var(--mm-radius); border: 1px solid var(--mm-line); background: #fff; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.mm-cat:hover { transform: translateY(-3px); box-shadow: var(--mm-shadow); }
+.mm-cat em { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: #fff1f2; color: var(--mm-brand); font-style: normal; font-weight: 800; font-size: 22px; }
+.mm-cat h3 { margin: 18px 0 6px; font-size: 22px; }
+.mm-cat p { margin: 0; color: var(--mm-muted); font-size: 15px; }
+.mm-cat span { display: inline-block; margin-top: 14px; color: var(--mm-brand); font-weight: 700; font-size: 15px; }
+.mm-visit { margin-top: 72px; background: var(--mm-navy); color: #cbd5e1; border-radius: 24px; padding: 44px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; }
+.mm-visit h2 { color: #fff; margin: 0 0 10px; font-size: 32px; }
+.mm-visit p { margin: 0; font-size: 17px; }
+.mm-visit dl { margin: 0; display: grid; gap: 12px; }
+.mm-visit dt { font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: .06em; }
+.mm-visit dd { margin: 0; color: #fff; font-weight: 600; font-size: 17px; }
+
+/* ---------- products (from the LeadLeak plugin) ---------- */
+ul.llc-products { list-style: none; padding: 0 24px !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+ul.llc-products li { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 22px 20px 20px; border: 1px solid var(--mm-line); border-radius: 16px; background: #fff; transition: box-shadow .2s; }
+ul.llc-products li::before { content: ""; display: block; height: 120px; margin: -6px -4px 12px; border-radius: 12px; background: linear-gradient(150deg, #f1f5f9, #e2e8f0); }
+ul.llc-products li:hover { box-shadow: var(--mm-shadow); }
+ul.llc-products a { color: var(--mm-navy); text-decoration: none; }
+ul.llc-products strong { font-size: 16px; }
+ul.llc-products .llc-cat { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: #fff1f2; color: var(--mm-brand-dark); font-size: 12px; font-weight: 700; }
+ul.llc-products .llc-desc { color: var(--mm-muted); font-size: 14px; }
+ul.llc-products .llc-price { margin-top: auto; font-weight: 800; font-size: 18px; color: var(--mm-navy); }
+
+/* ---------- footer ---------- */
+.mm-footer { margin-top: 0; background: #0b1120; color: #94a3b8; font-size: 15px; }
+.mm-footer .mm-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; padding-top: 56px; padding-bottom: 40px; }
+.mm-footer h4 { color: #fff; margin: 0 0 12px; font-size: 16px; }
+.mm-footer a { color: #cbd5e1; text-decoration: none; display: block; margin: 6px 0; }
+.mm-footer a:hover { color: #fff; }
+.mm-footer .mm-logo { color: #fff; margin-bottom: 12px; }
+.mm-footnote { border-top: 1px solid #1e293b; padding: 18px 0; font-size: 13px; }
+
+@media (max-width: 900px) {
+  .mm-nav { display: none; }
+  .mm-hero .mm-wrap, .mm-visit { grid-template-columns: 1fr; }
+  .mm-points { grid-template-columns: 1fr 1fr; margin-top: 24px; }
+  .mm-cats, .mm-footer .mm-cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .mm-strip .mm-wrap span:first-child { display: none; }
+  .mm-header .mm-wrap { gap: 12px; }
+  .mm-logo { font-size: 17px; }
+  .mm-header .mm-btn { padding: 9px 14px; font-size: 14px; white-space: nowrap; }
+}

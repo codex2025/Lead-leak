@@ -23,7 +23,11 @@ Facts an agent cannot work out from the code. Add to it; do not let it go stale.
 | Demo runs from the laptop, not Vercel | Vercel cannot reach a model on the laptop |
 | Sites other than WordPress get a preview and code to paste, not one-click publishing | No connector for them yet. Social previews and prices cannot be done this way |
 | Paste-in code is plain HTML, not injected by script | Search engines and our own re-check can read it |
-| Say "our AI agent", not "our AI model" | The model is an open one that can be swapped |
+| ~~Say "our AI agent", not "our AI model"~~ Show the model's maker and name with a badge in the agent chat | Owner asked for a ChatGPT-like chat page that shows which model is working (2026-12-16). Badges are our own lettered marks in `public/img/models/`; official logos can replace the files |
+| The agent's change requests are a chat (`chatPanel` in `public/js/agent.js`) | Owner's demo plan: ask for changes like in ChatGPT, then preview and publish |
+| GitHub: the fixes are committed straight to the default branch after approval in LeadLeak | Owner's choice (2026-12-16). The preview and approval happen in LeadLeak before the push; "Undo this push" restores the file. The owner pastes a fine-grained token for one repository; it is never stored |
+| The committed code is rebuilt on the server from the approved changes | The browser never sends raw HTML to commit, so a tampered request cannot push script |
+| The demo shop got its own theme (`wordpress-demo/metro-mart`, Metro Digital Mart) | The owner found the old shop "very odd" and chose a professional theme for a made-up shop (2026-12-16). It deliberately leaves contact gaps for LeadLeak to find. We do not clone real businesses' sites |
 | Interface: navy (`#0c2d57`) for brand and buttons, teal (`#0b7285`) for "you" and the next step, status as labelled tints | The owner found the old look hard to navigate and asked for simple, professional and easy to use (2026-12-16). Colours live as variables at the top of `public/style.css` |
 | A report is its own screen with a section menu; "Fix it for me" is the main button | One long page with the home page above it lost people; the fix is what we sell |
 | Landing page at `/` in the style of Ubersuggest; the checker moved to `/app` | Owner asked for a real landing page and found the first redesign "too simple, built-in looking" (2026-12-16) |
@@ -67,3 +71,5 @@ Free check; ₹999 one-time fix; ₹299 a month "Watch" (weekly recheck, competi
 - Publishing replaces the live changes, so `prepare` must start from what is already live
   (`mergeChanges`).
 - Some large shops (Reliance Digital, Croma) refuse automated visits with HTTP 403.
+- Hostinger shell commands chained into one long call can time out; run upload, reset and activate separately.
+- In the demo theme, a rule like `.mm-entry > .mm-full { padding: 0 }` wipes the section padding; zero only left and right.

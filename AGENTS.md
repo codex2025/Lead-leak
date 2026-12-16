@@ -14,6 +14,10 @@ fixes it on the owner's site after the owner approves a preview. Live: https://g
    [docs/demo.md](docs/demo.md): how to run the demo.
 5. `docs/private-notes.md`, if present: hosting and client limits. It is not in git. Never publish it.
 
+[docs/ideas/leadleak.md](docs/ideas/leadleak.md) is the business stress test (competitors, weak points,
+score, what to validate next). [docs/ideas/market-scan-coimbatore.md](docs/ideas/market-scan-coimbatore.md) has
+real check results from 62 Coimbatore business websites (search and Maps).
+
 `docs/01-audit.md` to `docs/08-supervisor.md` are the original plan. Much of it was **not** built
 (no Next.js, no Supabase, no accounts). Where they disagree with the files above, the files above win.
 

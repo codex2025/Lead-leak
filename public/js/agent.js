@@ -5,7 +5,7 @@ import { h, toast, copy } from './dom.js';
 import { section, table } from './parts.js';
 import { authFetch } from './auth.js';
 
-const EMPTY = { key: '', phase: 'connect', info: null, result: null, published: null, details: null, code: null, reply: null };
+const EMPTY = { key: '', phase: 'connect', info: null, result: null, published: null, details: null, code: null, chat: [], gh: null, ghDone: null };
 // Kept for this browser tab only, so going back or reloading does not lose your place, and the
 // connection key is forgotten when the tab is closed.
 const SAVED = 'll_agent';
@@ -132,7 +132,7 @@ function connectView(again, fail) {
     h('p', { class: 'agent-or', text: 'Or paste the connection key from Settings → LeadLeak.' }),
     key.el, btn,
     h('p', { class: 'aside', text: 'The key stays in this browser tab and is forgotten when you close it. LeadLeak does not store it, and it can only prepare, publish and undo the changes listed here.' }),
-    h('button', { class: 'link', type: 'button', text: 'My website is not on WordPress', onclick: () => { S.site = site.input.value.trim() || S.site; S.phase = 'details'; again(); } })),
+    h('button', { class: 'link', type: 'button', text: 'My website is not on WordPress (Shopify, Wix, GitHub…)', onclick: () => { S.site = site.input.value.trim() || S.site; S.phase = 'details'; again(); } })),
     h('div', { class: 'agent-steps' },
       h('h4', { class: 'sub', text: 'Set up once, in 2 minutes' }),
       h('ol', {},
@@ -166,11 +166,6 @@ function modelPicker() {
   return box;
 }
 
-const writtenBy = (r) => [
-  r.modelNote ? h('p', { class: 'aside bad', text: r.modelNote }) : null,
-  r.modelUsed ? h('p', { class: 'aside', text: `Written by ${r.modelUsed}.` }) : null,
-];
-
 /* ---- leads ----------------------------------------------------------------------------------- */
 
 const LEADS = [['call', 'Call taps'], ['whatsapp', 'WhatsApp taps'], ['directions', 'Direction clicks'], ['enquiry', 'Enquiries']];
@@ -195,7 +190,7 @@ function readyView(again, fail) {
   const btn = h('button', { class: 'btn primary large', type: 'button', text: 'Prepare the fixes' });
   btn.addEventListener('click', () => busy(btn, chosen()?.local ? 'Preparing. The model on this computer can take a minute…' : 'Preparing, this can take up to a minute…', async () => {
     S.result = await call('prepare', { analysis: S.analysis });
-    S.reply = null;
+    S.chat = [introMessage(S.result, 'wp')];
     S.phase = 'preview';
     again();
   }).catch(fail));
@@ -223,20 +218,114 @@ function needsYou(plan) {
     h('ul', { class: 'agent-needs' }, manual.map((m) => h('li', {}, h('b', { text: m.label }), h('span', { text: ` ${m.why}` })))));
 }
 
-function askForm(onAsk, fail) {
-  const request = h('input', { id: 'agentAsk', type: 'text', maxlength: '300', autocomplete: 'off', placeholder: 'For example: add a Pongal offer banner, or add a question about EMI' });
-  const send = h('button', { class: 'btn small', type: 'submit', text: 'Ask the assistant' });
-  const reply = S.reply && h('ul', { class: 'agent-reply', role: 'status' },
-    (S.reply.done || []).map((t) => h('li', {}, h('b', { class: 'good', text: 'Done. ' }), t)),
-    (S.reply.refused || []).map((t) => h('li', {}, h('b', { class: 'bad', text: 'Not done. ' }), t)));
-  return h('form', { class: 'agent-ask', onsubmit: (e) => {
+/* ---- the chat with the agent ------------------------------------------------------------------- */
+
+// Who made the model, from its id. The logos are files in /img/models/; replace a file to change a logo.
+const MAKERS = [
+  [/qwen/i, 'qwen', 'Qwen'], [/nvidia|nemotron/i, 'nvidia', 'NVIDIA'], [/llama|meta-/i, 'meta', 'Meta Llama'],
+  [/gemma|gemini|google/i, 'google', 'Google'], [/deepseek/i, 'deepseek', 'DeepSeek'], [/mistral|mixtral/i, 'mistral', 'Mistral'],
+  [/gpt|openai/i, 'openai', 'OpenAI'], [/claude|anthropic/i, 'anthropic', 'Anthropic'],
+];
+export function makerOf(model) {
+  const m = MAKERS.find(([re]) => re.test(model || ''));
+  return m ? { id: m[1], name: m[2] } : { id: 'leadleak', name: 'LeadLeak' };
+}
+
+/** The model behind a provider label the server reported, or the current pick when none. */
+function modelInfo(label) {
+  const c = (label && choices?.find((x) => x.label === label)) || (label ? null : chosen());
+  const model = c?.model || '';
+  return { label: c?.label || label || '', model, maker: makerOf(model), local: Boolean(c?.local) };
+}
+
+const logo = (info) => h('img', { class: 'chat-logo', src: `/img/models/${info.maker.id}.svg`, alt: '', width: '36', height: '36' });
+
+function introMessage(r, kind) {
+  const n = (r.rows || []).length;
+  const changes = n === 1 ? '1 change' : `${n} changes`;
+  const name = r.facts?.name || r.details?.name || 'your website';
+  return {
+    who: 'agent',
+    model: r.modelUsed || '',
+    text: kind === 'code'
+      ? `I prepared ${changes} for ${name}, using only the details you gave me and what is on your page. Open the preview to see them, then copy the code into your website.`
+      : `I prepared ${changes} for ${name}, using only details from your own website. Open the preview to see them. Nothing is live yet.`,
+    note: r.ai === false ? r.aiNote : r.modelNote || '',
+  };
+}
+
+function bubble(m) {
+  if (m.who === 'me') return h('div', { class: 'chat-msg me' }, h('div', { class: 'chat-bubble', text: m.text }));
+  const info = modelInfo(m.model);
+  const who = m.model
+    ? [h('b', { text: info.maker.name }), h('span', { text: info.model ? ` · ${info.model}${info.local ? ', on this computer' : ` via ${info.label}`}` : ` · ${info.label}` })]
+    : [h('b', { text: 'LeadLeak' }), h('span', { text: ' · ready-made wording, no AI' })];
+  return h('div', { class: 'chat-msg agent' }, logo(m.model ? info : { maker: makerOf('') }),
+    h('div', { class: 'chat-bubble' },
+      h('p', { class: 'chat-who' }, who),
+      m.text ? h('p', { text: m.text }) : null,
+      (m.done?.length || m.refused?.length) ? h('ul', { class: 'chat-list' },
+        (m.done || []).map((t) => h('li', {}, h('b', { class: 'good', text: 'Done. ' }), t)),
+        (m.refused || []).map((t) => h('li', {}, h('b', { class: 'bad', text: 'Not done. ' }), t))) : null,
+      m.updated ? h('p', { class: 'chat-note', text: 'The preview is updated.' }) : null,
+      m.note ? h('p', { class: 'chat-note', text: m.note }) : null,
+      m.error ? h('p', { class: 'chat-note bad', text: m.error }) : null));
+}
+
+const typing = (info) => h('div', { class: 'chat-msg agent' }, logo(info),
+  h('div', { class: 'chat-bubble chat-typing', 'aria-label': 'The agent is writing' }, h('i'), h('i'), h('i')));
+
+function chatHead(again) {
+  if (!choices) call('models').then((r) => { choices = r.models || []; if (!chosen() && choices.length) S.model = choices[0].id; again(); }).catch(() => { choices = []; });
+  const info = modelInfo('');
+  const pick = choices && choices.length > 1
+    ? h('label', { class: 'chat-pick' }, h('span', { text: 'AI' }),
+      h('select', { onchange: (e) => { S.model = e.target.value; remember(); again(); } },
+        choices.map((c) => h('option', { value: c.id, selected: c.id === S.model, text: `${c.label} · ${makerOf(c.model).name}` }))))
+    : null;
+  return h('div', { class: 'chat-head' }, logo(info),
+    h('div', { class: 'chat-head-text' },
+      h('b', { text: 'LeadLeak agent' }),
+      h('span', { text: info.model ? `Working with ${info.maker.name} · ${info.model}${info.local ? ', on this computer' : ''}` : 'Ready-made wording when no AI is available' })),
+    pick);
+}
+
+const SUGGEST = ['Add a Pongal offer banner', 'Add a question about EMI', 'Make the WhatsApp message friendlier'];
+
+/** The conversation: your requests, the agent's answers, and a box to type in. */
+function chatPanel(send, again) {
+  const log = h('div', { class: 'chat-log', role: 'log', 'aria-label': 'Conversation with the agent' }, S.chat.map(bubble));
+  const input = h('textarea', { id: 'agentAsk', rows: '1', maxlength: '300', placeholder: 'Ask for a change in your own words…', 'aria-label': 'Ask the agent for a change' });
+  const btn = h('button', { class: 'chat-send', type: 'submit', 'aria-label': 'Send', text: '↑' });
+  const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 160)}px`; };
+  input.addEventListener('input', grow);
+  const form = h('form', { class: 'chat-compose', onsubmit: async (e) => {
     e.preventDefault();
-    if (!request.value.trim()) return;
-    busy(send, 'Working on it…', () => onAsk(request.value.trim())).catch(fail);
-  } },
-  h('label', { for: 'agentAsk', text: 'Want something else? Say it in your own words.' }),
-  h('div', { class: 'agent-ask-row' }, request, send),
-  reply);
+    const text = input.value.trim();
+    if (!text || btn.disabled) return;
+    S.chat.push({ who: 'me', text });
+    input.value = ''; grow();
+    btn.disabled = true; input.disabled = true;
+    log.append(bubble(S.chat.at(-1)), typing(modelInfo('')));
+    log.scrollTop = log.scrollHeight;
+    try {
+      const r = await send(text);
+      S.chat.push({ who: 'agent', model: r.modelUsed || '', done: r.done, refused: r.refused, updated: Boolean(r.preview || r.code), note: r.modelNote || '' });
+    } catch (err) {
+      S.chat.push({ who: 'agent', model: '', error: err.message });
+    }
+    S.focusChat = true;
+    again();
+  } }, input, btn);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+  const chips = S.chat.length < 2 ? h('div', { class: 'chat-chips' },
+    SUGGEST.map((t) => h('button', { type: 'button', class: 'chat-chip', text: t, onclick: () => { input.value = t; form.requestSubmit(); } }))) : null;
+  requestAnimationFrame(() => {
+    log.scrollTop = log.scrollHeight;
+    if (S.focusChat) { S.focusChat = false; input.focus(); }
+  });
+  return h('section', { class: 'chat', 'aria-label': 'Chat with the agent' }, chatHead(again), log, chips, form,
+    h('p', { class: 'chat-foot', text: 'The agent only uses facts from your website or from you. It will not invent offers, prices or promises.' }));
 }
 
 /* ---- 3. preview, change requests, approval ------------------------------------------------------- */
@@ -251,24 +340,22 @@ function previewView(again, fail) {
     again();
   }).catch(fail));
 
-  return h('div', { class: 'agent-preview' },
-    h('p', { class: 'agent-line' }, h('b', { text: 'Preview ready.' }), h('span', { text: ' Nothing is live yet. Look at your site with the changes, then approve.' })),
-    h('p', { class: 'agent-actions' }, link(r.preview, 'Open the preview', 'btn primary'), ...(r.previewPages || []).map((p) => link(p.url, p.title))),
-    changeTable(r.rows),
-    r.ai ? null : h('p', { class: 'aside', text: r.aiNote }),
-    writtenBy(r),
-    (r.notes || []).map((n) => h('p', { class: 'aside', text: n })),
-    needsYou(r.plan),
-    modelPicker(),
-    askForm(async (instruction) => {
+  if (!S.chat?.length) S.chat = [introMessage(r, 'wp')];
+  return h('div', { class: 'agent-room' },
+    chatPanel(async (instruction) => {
       const next = await call('revise', { analysis: S.analysis, changes: S.result.changes, instruction });
-      S.reply = { done: next.done, refused: next.refused };
       S.result = { ...S.result, modelUsed: next.modelUsed, modelNote: next.modelNote };
       if (next.preview) { S.result = { ...S.result, ...next }; toast('Preview updated'); }
-      again();
-    }, fail),
-    h('p', { class: 'agent-actions' }, approve,
-      h('button', { class: 'link', type: 'button', text: 'Not now', onclick: () => { S.phase = 'ready'; again(); } })));
+      return next;
+    }, again),
+    h('aside', { class: 'agent-side' },
+      h('p', { class: 'agent-line' }, h('b', { text: 'Preview ready.' }), h('span', { text: ' Nothing is live yet.' })),
+      h('p', { class: 'agent-actions' }, link(r.preview, 'Open the preview', 'btn primary'), ...(r.previewPages || []).map((p) => link(p.url, p.title))),
+      h('details', { class: 'agent-changes' }, h('summary', { text: `What will change (${(r.rows || []).length})` }), changeTable(r.rows)),
+      (r.notes || []).map((n) => h('p', { class: 'aside', text: n })),
+      needsYou(r.plan),
+      h('p', { class: 'agent-actions' }, approve,
+        h('button', { class: 'link', type: 'button', text: 'Not now', onclick: () => { S.phase = 'ready'; again(); } }))));
 }
 
 /* ---- 4. published ------------------------------------------------------------------------------------- */
@@ -330,7 +417,7 @@ function detailsView(again, fail) {
       S.details = Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, v.input.value.trim()]));
       busy(btn, 'Reading your page and writing…', async () => {
         S.code = await call('code', { details: S.details, analysis: S.analysis });
-        S.reply = null;
+        S.chat = [introMessage(S.code, 'code')];
         S.phase = 'code';
         again();
       }).catch(fail);
@@ -338,9 +425,65 @@ function detailsView(again, fail) {
     site.el, Object.values(inputs).map((v) => v.el), modelPicker(), btn,
     h('button', { class: 'link', type: 'button', text: 'My website is on WordPress', onclick: () => { S.phase = 'connect'; again(); } })),
     h('div', { class: 'agent-steps' },
-      h('h4', { class: 'sub', text: 'For Shopify, Odoo, Wix and your own HTML' }),
+      h('h4', { class: 'sub', text: 'For Shopify, Odoo, Wix, GitHub and your own HTML' }),
       h('p', { class: 'aside', text: 'You get a preview on a copy of your page and a small block of code to paste into your website. Only what you type here is used for your phone and address.' }),
-      h('p', { class: 'aside', text: 'Product prices cannot be added this way, and publishing is by hand. One-click publishing works on WordPress.' })));
+      h('p', { class: 'aside', text: 'Product prices cannot be added this way. One-click publishing works on WordPress, and on sites deployed from GitHub.' })));
+}
+
+/* ---- websites deployed from GitHub: commit the fixes to the default branch -------------------------- */
+
+const short = (sha) => String(sha || '').slice(0, 7);
+
+function githubBox(again, fail) {
+  const gh = S.gh;
+  if (S.ghDone) {
+    const d = S.ghDone;
+    return h('div', { class: 'agent-gh' },
+      h('h4', { class: 'sub', text: 'GitHub' }),
+      d.unchanged ? h('p', { text: 'Nothing new to push: the page already has these fixes.' })
+        : h('p', {}, h('b', { class: 'good', text: 'Pushed to ' + d.branch + '. ' }), 'Your host redeploys the site if it deploys from GitHub. ',
+          d.commitUrl ? h('a', { href: d.commitUrl, target: '_blank', rel: 'noopener', text: `Commit ${short(d.commit)}` }) : null),
+      h('p', { class: 'agent-actions' },
+        rerunButton(),
+        d.commit ? h('button', { class: 'btn', type: 'button', text: 'Undo this push', onclick: (e) => busy(e.target, 'Undoing…', async () => {
+          await call('gh_undo', { github: gh, commit: d.commit });
+          S.ghDone = null;
+          toast('Undone on GitHub. Your host will redeploy the old page.');
+          again();
+        }).catch(fail) }) : null));
+  }
+  if (gh?.branch) {
+    const push = h('button', { class: 'btn primary large', type: 'button', text: `Approve and push to ${gh.branch}` });
+    push.addEventListener('click', () => busy(push, 'Pushing to GitHub…', async () => {
+      S.ghDone = await call('gh_publish', { github: gh, details: S.details, changes: S.code.changes });
+      again();
+    }).catch(fail));
+    return h('div', { class: 'agent-gh' },
+      h('h4', { class: 'sub', text: 'GitHub' }),
+      h('p', { class: 'aside' }, 'Connected to ', h('b', { text: gh.repo }), ` · ${gh.path} · branch ${gh.branch}`),
+      gh.canPush === false ? h('p', { class: 'aside bad', text: 'This token cannot push to the repository. Give it Contents: read and write.' }) : null,
+      h('p', { class: 'aside', text: `Approving commits the fixes straight to ${gh.branch}. Your site changes when your host redeploys. You can undo it here.` }),
+      push,
+      h('button', { class: 'link', type: 'button', text: 'Use another repository', onclick: () => { S.gh = null; again(); } }));
+  }
+  const repo = field('ghRepo', 'Repository', gh?.repo, { placeholder: 'owner/website', spellcheck: 'false' });
+  const path = field('ghPath', 'Page file', gh?.path || 'index.html', { spellcheck: 'false' });
+  const token = field('ghToken', 'GitHub token', '', { type: 'password', spellcheck: 'false', placeholder: 'github_pat_…' });
+  const btn = h('button', { class: 'btn', type: 'submit', text: 'Connect GitHub' });
+  return h('form', { class: 'agent-gh', onsubmit: (e) => {
+    e.preventDefault();
+    const github = { repo: repo.input.value.trim(), path: path.input.value.trim(), token: token.input.value.trim() };
+    busy(btn, 'Connecting…', async () => {
+      const r = await call('gh_connect', { github });
+      S.gh = { ...github, repo: r.repo, path: r.path, branch: r.branch, canPush: r.canPush };
+      again();
+    }).catch(fail);
+  } },
+  h('h4', { class: 'sub', text: 'Site deployed from GitHub?' }),
+  h('p', { class: 'aside', text: 'Connect the repository and the agent pushes the fixes for you after you approve.' }),
+  repo.el, path.el, token.el,
+  h('p', { class: 'aside', text: 'Create a fine-grained token on GitHub with Contents: read and write for this one repository. It stays in this browser tab and LeadLeak does not store it.' }),
+  btn);
 }
 
 function codeBlock(label, hint, value) {
@@ -356,22 +499,22 @@ function codeBlock(label, hint, value) {
 function codeView(again, fail) {
   const r = S.code;
   const hidden = (name, value) => h('input', { type: 'hidden', name, value });
+  if (!S.chat?.length) S.chat = [introMessage(r, 'code')];
   return h('div', { class: 'agent-preview' },
-    h('p', { class: 'agent-line' }, h('b', { text: 'Ready.' }), h('span', { text: ' Look at the preview, ask for changes, then add the code to your website.' })),
-    h('form', { class: 'agent-actions', method: 'post', action: '/api/preview', target: '_blank', rel: 'noopener' },
-      hidden('site', S.site), hidden('payload', JSON.stringify({ changes: r.changes, details: r.details })),
-      h('button', { class: 'btn primary', type: 'submit', text: 'Open the preview' })),
-    changeTable(r.rows),
-    r.ai === false ? h('p', { class: 'aside', text: r.aiNote }) : null,
-    writtenBy(r),
-    needsYou(r.plan),
-    modelPicker(),
-    askForm(async (instruction) => {
-      const next = await call('code_revise', { details: S.details, analysis: S.analysis, changes: S.code.changes, instruction });
-      S.reply = { done: next.done, refused: next.refused };
-      S.code = { ...S.code, ...next };
-      again();
-    }, fail),
+    h('div', { class: 'agent-room' },
+      chatPanel(async (instruction) => {
+        const next = await call('code_revise', { details: S.details, analysis: S.analysis, changes: S.code.changes, instruction });
+        S.code = { ...S.code, ...next };
+        return next;
+      }, again),
+      h('aside', { class: 'agent-side' },
+        h('p', { class: 'agent-line' }, h('b', { text: 'Ready.' }), h('span', { text: ' Look at the preview, then add the code to your website.' })),
+        h('form', { class: 'agent-actions', method: 'post', action: '/api/preview', target: '_blank', rel: 'noopener' },
+          hidden('site', S.site), hidden('payload', JSON.stringify({ changes: r.changes, details: r.details })),
+          h('button', { class: 'btn primary', type: 'submit', text: 'Open the preview' })),
+        h('details', { class: 'agent-changes' }, h('summary', { text: `What will change (${(r.rows || []).length})` }), changeTable(r.rows)),
+        needsYou(r.plan),
+        githubBox(again, fail))),
     h('h4', { class: 'sub', text: 'Add it to your website' }),
     codeBlock('Search title', 'Paste into the home page’s search title in your website builder.', r.code.title),
     codeBlock('Search description', 'Paste into the home page’s search description.', r.code.description),
