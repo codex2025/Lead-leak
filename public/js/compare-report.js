@@ -1,6 +1,6 @@
 // The report that compares a website with its competitors.
 import { $, h, tone, points, minutes, rankLabel, longDate, copy, toast, loadScript } from './dom.js';
-import { reportHead, contents, section, meter, table, fixList, checkRow, sortChecks } from './parts.js';
+import { reportHead, layout, section, meter, table, fixList, checkRow, sortChecks } from './parts.js';
 import { agentSection } from './agent.js';
 import { sinceSection } from './since.js';
 
@@ -139,7 +139,8 @@ export function renderComparison(data) {
     title: me.host,
     meta: `${s ? `Search: “${s.query}” · ` : ''}${longDate(data.comparedAt)}`,
     actions: [
-      h('button', { class: 'btn primary', type: 'button', text: 'Download PDF', onclick: (e) => downloadPdf(data, e.currentTarget) }),
+      h('a', { class: 'btn primary', href: '#fixit', text: 'Fix it for me' }),
+      h('button', { class: 'btn', type: 'button', text: 'Download PDF', onclick: (e) => downloadPdf(data, e.currentTarget) }),
       h('a', { class: 'btn', href: 'https://wa.me/?text=' + encodeURIComponent(whatsappText(data)), target: '_blank', rel: 'noopener', text: 'Send on WhatsApp' }),
       h('button', { class: 'btn', type: 'button', text: 'Copy link', onclick: () => copy(location.href, 'Link copied') }),
     ],
@@ -154,20 +155,17 @@ export function renderComparison(data) {
     notes,
   });
 
-  const since = sinceSection(data);
-  const nav = [['ranking', 'Ranking'], ['missing', 'What you are missing'], ['offers', 'Side by side'], ['fixes', 'Fix list'], ['fixit', 'Fix it for me'], ['why', 'Why they lead'], ['details', 'All findings']];
-  if (s) nav.unshift(['google', 'Google results']);
-  if (since) nav.unshift(['since', 'Since last check']);
+  const groups = [
+    { title: 'Your results', items: [['since', 'Since last check'], ['ranking', 'Ranking'], ['missing', 'What you are missing'], ['offers', 'Side by side']] },
+    { title: 'What to do', items: [['fixes', 'Fix list'], ['fixit', 'Fix it for me']] },
+    { title: 'Details', items: [['why', 'Why they lead'], ['google', 'Google results'], ['details', 'All findings']] },
+  ];
 
-  const el = $('#report');
-  el.replaceChildren(...[
-    head,
-    contents(nav),
-    since,
-    s ? section('google', 'Google results', 'Directories, social networks, marketplaces and news sites are left out. Results differ by place and by the hour.', google(data)) : null,
-    section('ranking', 'Ranking', null, ranking(c)),
+  $('#report').replaceChildren(...layout(head, groups, [
+    sinceSection(data),
+    section('ranking', 'Ranking', 'Every website scored on the same checks.', ranking(c)),
     section('missing', 'What you are missing', 'And what you have that others don’t.', haveLists(c)),
-    section('offers', 'Side by side', '? means we could not check it.', matrix(c), h('h4', { class: 'sub', text: 'Score by area' }), areas(c)),
+    section('offers', 'Side by side', '✓ yes · ✕ no · ? we could not check it.', matrix(c), h('h4', { class: 'sub', text: 'Score by area' }), areas(c)),
     section('fixes', 'Fix list', 'Ordered by points gained for the time it takes.',
       c.fixes.length ? fixList(c.fixes.map((f) => ({ title: f.title, text: f.fix, value: `+${points(f.gain)} points`,
         note: `about ${minutes(f.minutes)}${f.competitorsPassing ? ` · ${f.competitorsPassing} do${f.competitorsPassing > 1 ? '' : 'es'} better` : ''}` })))
@@ -175,6 +173,7 @@ export function renderComparison(data) {
     agentSection(data),
     section('why', 'Why they lead', c.gaps.length ? 'The points add up to the whole gap. Assumes competitors do not change their websites.' : null,
       c.gaps.length ? [gaps(c), paths(c)] : h('p', { class: 'empty', text: 'No website is clearly ahead of you.' })),
+    s ? section('google', 'Google results', 'Directories, social networks, marketplaces and news sites are left out. Results differ by place and by the hour.', google(data)) : null,
     section('details', 'All findings', 'Everything here was seen on the public pages. No visitor or sales figures are guessed.', everyCheck(data)),
-  ].filter(Boolean));
+  ]));
 }

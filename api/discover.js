@@ -3,6 +3,7 @@
 import { ScanError, normaliseInput } from '../lib/safeFetch.js';
 import { cleanKeyword, pickCompetitors, serperSearch } from '../lib/search.js';
 import { send, clientIp } from './scan.js';
+import { requireUser } from '../lib/auth.js';
 
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 5; // each search costs money
@@ -23,6 +24,7 @@ export function createHandler(search = (q) => serperSearch(q, { apiKey: process.
   return async function handler(req, res) {
     if (req.method !== 'GET') return send(res, 405, { error: 'Use GET.' });
     const params = new URL(req.url, 'http://localhost').searchParams;
+    if (!(await requireUser(req, res, send))) return;
     if (rateLimited(clientIp(req))) return send(res, 429, { error: 'Too many searches in a minute. Please wait a moment and try again.' });
     try {
       const url = normaliseInput(params.get('url'));

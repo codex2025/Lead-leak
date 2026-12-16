@@ -1,0 +1,49 @@
+# Demo steps
+
+Run the demo from the laptop. The hosted site at getleadleak.vercel.app cannot reach the local model.
+
+## Before the review (once)
+
+1. In the demo shop's WordPress admin, open Settings → LeadLeak and press **Remove all LeadLeak
+   changes**. This gives the "before" state.
+2. Check the phone, address and email saved on that page.
+3. Start LeadLeak: `npm run demo`, and wait for "The local model is ready."
+4. Open http://localhost:5180 in a browser window that has not run this check since the reset, so
+   "Since your last check" starts clean.
+5. Do one complete run, then press Remove all LeadLeak changes again.
+
+## Show
+
+| Step | What to do | What to say |
+|---|---|---|
+| 1 | Enter the demo shop, "laptops under 50000", Chennai. Press Check my website | We find who ranks for the words your customers type |
+| 2 | Scroll the report | Here is what they have that you do not |
+| 3 | Fix it for me: paste the connection key and press Connect with the key (or Connect through WordPress) | One plugin, one click |
+| 3b | Under "Which AI should do the work?", pick LeadLeak AI or OpenRouter | The owner needs no key and no AI knowledge |
+| 3c | Prepare with LeadLeak AI (faster), then switch to OpenRouter for one change request | Same job, a different AI, same safety checks |
+| 4 | Prepare the fixes (about 15 to 90 seconds) | The agent reads your pages and writes from your own facts |
+| 5 | Open the preview | Nothing is live yet |
+| 6 | Type "add a Pongal offer banner" | Note that it does not invent an offer |
+| 7 | Type "add a question about EMI" | It will not claim you offer EMI when you did not say so |
+| 8 | Approve and publish | It checks the site afterwards and undoes itself if something broke |
+| 9 | On the shop, tap WhatsApp; in LeadLeak press Refresh | You can see the leads |
+| 10 | Check again | Fixed problems and the new score |
+
+For a website that is not WordPress, use "My website is not on WordPress": preview, then code to paste.
+
+## Honest answers to likely questions
+
+- **Did you build the model?** No. We built the agent. It runs on an open model (Qwen 2.5 7B) today and
+  can use a hosted one.
+- **Is it built on any standard?** Yes. On WordPress it uses the official Abilities and MCP standard, so other AI agents can prepare previews too. Only the owner publishes.
+- **Which platforms publish in one click?** WordPress. Others get a preview and code to paste.
+- **Will it rank me first on Google?** No one can promise that. It fixes what stops visitors from
+  contacting you and what stops Google reading your page.
+- **Why are some competitors missing?** Some large sites refuse automated visits. The report names them.
+
+## If something goes wrong
+
+- "OpenRouter was not available": the laptop model has done the job, so carry on. Free models have a daily limit.
+- "The local model is not answering": open Ollama from the Start menu, then run `npm run demo` again.
+- The agent is slow on its first answer while the model loads. Keep talking; it has two minutes.
+- No competitors found: add them by hand under "Add competitors you already know".

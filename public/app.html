@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeadLeak — check your website</title>
+  <meta name="description" content="Check your website against the competitors ranking on Google and see what to fix first." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0a1630" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/js/main.js" type="module"></script>
+</head>
+<body data-view="home" class="checking-signin">
+  <a class="skip" href="#scan">Skip to the website check</a>
+
+  <header class="masthead">
+    <div class="wrap bar-row">
+      <a class="brand" href="/" aria-label="LeadLeak home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c4.500 6.200 9 11.200 9 16a9 9 0 0 1-18 0c0-4.800 4.500-9.800 9-16z" fill="currentColor"/><path d="M12 20a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>
+        <span>LeadLeak</span>
+      </a>
+      <div class="who" id="who"></div>
+      <a id="headCta" class="btn small primary" href="#scan">Check my website</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" id="scan">
+      <div class="wrap intro-grid">
+        <div>
+          <p class="kicker" id="hello">New check</p>
+          <h1>Check your website against your competitors.</h1>
+          <p class="lead">Add what customers search to compare with the websites ranking on Google. Leave it empty for a check of your site alone.</p>
+
+          <form id="scanForm" class="scan-form" novalidate>
+            <div class="field">
+              <label for="url">Your website</label>
+              <input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourbusiness.com" required />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="keyword">What customers search for <span>optional</span></label>
+                <input id="keyword" type="text" autocomplete="off" maxlength="100" placeholder="gold jewellery shop" />
+              </div>
+              <div class="field">
+                <label for="city">City <span>optional</span></label>
+                <input id="city" type="text" autocomplete="off" maxlength="60" placeholder="Coimbatore" />
+              </div>
+            </div>
+            <fieldset id="compBox" class="competitors" hidden>
+              <legend>Competitors you already know <span>up to 5</span></legend>
+              <div id="compList"></div>
+              <button id="addComp" class="link" type="button">Add another</button>
+            </fieldset>
+            <button id="compToggle" class="link" type="button" aria-expanded="false" aria-controls="compBox">Add competitors you already know</button>
+            <p id="formError" class="error" role="alert" hidden></p>
+            <div class="submit-row">
+              <button id="scanBtn" class="btn primary large" type="submit">Check my website</button>
+              <p>About a minute.</p>
+            </div>
+          </form>
+          <p class="sample-link">Just looking? <button class="link" data-compare="example.com|v6-solutions.vercel.app,getleadleak.vercel.app" type="button">Run a sample comparison</button></p>
+        </div>
+
+        <aside class="side-panel" aria-labelledby="getTitle">
+          <h2 id="getTitle">What you get</h2>
+          <ol class="get-list">
+            <li><b>Your rank</b><span>Against the websites ranking for your search words, and your own place on Google.</span></li>
+            <li><b>What you are missing</b><span>What competitors offer that you don’t, side by side.</span></li>
+            <li><b>A fix list</b><span>Ordered by what each fix adds to your score for the time it takes.</span></li>
+            <li><b>Fix it for me</b><span>Our AI agent prepares the fixes. Nothing goes live until you approve.</span></li>
+          </ol>
+          <div id="recentWrap" hidden>
+            <h3>Your recent checks</h3>
+            <p class="aside">Saved in this browser only.</p>
+            <ul id="recent" class="rows"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="loading" class="wrap loading" hidden aria-live="polite">
+      <p class="loading-title">Checking <span id="loadingHost"></span></p>
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <ol id="steps">
+        <li>Fetching the homepage</li>
+        <li>Looking for ways to contact you</li>
+        <li>Checking security and trust signals</li>
+        <li>Testing the contact page and links</li>
+        <li>Checking search and phone readiness</li>
+        <li class="cmp-only">Comparing the websites</li>
+      </ol>
+    </section>
+
+    <section id="report" class="report" hidden tabindex="-1" aria-label="Report"></section>
+  </main>
+
+  <footer class="colophon">
+    <div class="wrap">
+      <p>We read only public pages and do not store reports on our server. Search words are sent to a Google search service to find competitors.</p>
+      <p><a href="/">LeadLeak</a>, built by <a href="https://praveenks.vercel.app" rel="noopener">Praveen Kumar S</a></p>
+    </div>
+  </footer>
+</body>
+</html>

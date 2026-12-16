@@ -4,6 +4,7 @@
 import { normaliseInput, ScanError } from '../lib/safeFetch.js';
 import { compareSites } from '../lib/compare.js';
 import { scan, send, clientIp } from './scan.js';
+import { requireUser } from '../lib/auth.js';
 
 export const MAX_COMPETITORS = 5;
 const WINDOW_MS = 60_000;
@@ -104,6 +105,7 @@ export async function compare(rawClient, rawCompetitors, rawFound = [], scanOne 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'Use GET.' });
   const params = new URL(req.url, 'http://localhost').searchParams;
+  if (!(await requireUser(req, res, send))) return;
   if (rateLimited(clientIp(req))) return send(res, 429, { error: 'Too many comparisons in a minute. Please wait a moment and try again.' });
   try {
     return send(res, 200, await compare(params.get('url'), params.getAll('c'), params.getAll('d')));

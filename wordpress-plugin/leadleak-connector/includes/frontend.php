@@ -198,6 +198,36 @@ function llc_form_html() {
 		. '<p><button type="submit">Send enquiry</button></p></form></section>';
 }
 
+function llc_sections_html($a) {
+	$out = '';
+	foreach ($a['sections'] as $item) {
+		$link = '';
+		if ($item['button'] === 'whatsapp' && llc_wa_number() !== '') {
+			$link = '<a href="' . esc_url('https://wa.me/' . llc_wa_number() . '?text=' . rawurlencode($item['heading'])) . '">Ask on WhatsApp</a>';
+		} elseif ($item['button'] === 'call' && llc_tel() !== '') {
+			$link = '<a href="' . esc_url('tel:' . llc_tel()) . '">Call us</a>';
+		} elseif ($item['button'] === 'enquiry' && !empty($a['enquiry_form'])) {
+			$link = '<a href="#enquiry">Send an enquiry</a>';
+		}
+		$out .= '<section class="llc-section"><h2>' . esc_html($item['heading']) . '</h2><p>' . esc_html($item['body']) . '</p>'
+			. ($link !== '' ? '<p class="llc-section-link">' . $link . '</p>' : '') . '</section>';
+	}
+	return $out;
+}
+
+/** The banner sits at the very top. Themes without wp_body_open get it from the footer instead. */
+function llc_banner() {
+	static $shown = false;
+	$a = llc_active();
+	if ($shown || empty($a['banner'])) {
+		return;
+	}
+	$shown = true;
+	echo '<div class="llc-banner">' . esc_html($a['banner']) . '</div>';
+}
+add_action('wp_body_open', 'llc_banner', 5);
+add_action('wp_footer', 'llc_banner', 1);
+
 function llc_map_html() {
 	$q = llc_map_query();
 	if ($q === '') {
@@ -222,6 +252,9 @@ add_filter('the_content', function ($content) {
 		if ($price !== '') {
 			$content .= '<p class="llc-price-big"><strong>Price: ' . esc_html(llc_inr($price)) . '</strong></p>';
 		}
+	}
+	if (is_front_page() && !empty($a['sections'])) {
+		$content .= llc_sections_html($a);
 	}
 	if (is_front_page() && !empty($a['enquiry_form'])) {
 		$content .= llc_form_html();
@@ -263,6 +296,7 @@ function llc_handle_enquiry() {
 	set_transient($bucket, (int) get_transient($bucket) + 1, HOUR_IN_SECONDS);
 	$settings = llc_settings();
 	$to       = is_email($settings['email']) ? $settings['email'] : get_option('admin_email');
+	llc_count('enquiry');
 	wp_mail($to, 'New enquiry from ' . $name . ' (' . get_bloginfo('name') . ')', "Name: $name\nPhone: $phone\n\n$message\n");
 	wp_safe_redirect($done);
 	exit;
@@ -309,7 +343,7 @@ add_action('wp_head', function () {
 	$a   = llc_active();
 	$css = '.llc-products{list-style:none;padding:0;margin:1.5em 0}.llc-products li{padding:.9em 0;border-bottom:1px solid #d9d9d9}.llc-cat{font-size:.8em;opacity:.7;margin-left:.5em}.llc-desc{display:block;opacity:.8;margin-top:.2em}.llc-price{display:block;font-weight:700;margin-top:.2em}'
 		. '.llc-form input,.llc-form textarea{width:100%;max-width:520px;padding:.6em;box-sizing:border-box}.llc-form button{padding:.7em 1.4em;cursor:pointer}.llc-hp{position:absolute;left:-9999px}.llc-sent{font-weight:700}'
-		. '.llc-more,.llc-directions{padding:1em 1.5em;text-align:center}';
+		. '.llc-more,.llc-directions{padding:1em 1.5em;text-align:center}.llc-banner{background:#1b2733;color:#fff;padding:.7em 1em;text-align:center;font-weight:700}.llc-section{margin:2em 0}.llc-section-link a{font-weight:700}';
 	if (!empty($a['call']) || !empty($a['whatsapp'])) {
 		$css .= '.llc-bar{position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex}.llc-bar a{flex:1;text-align:center;padding:.9em 1em;color:#fff;font-weight:700;text-decoration:none}.llc-call{background:#1b2733}.llc-wa{background:#1a7f4b}body{padding-bottom:3.4em}';
 	}

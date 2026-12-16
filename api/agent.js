@@ -1,14 +1,19 @@
 // POST /api/agent  { action, site, key, ... }  ->  JSON
-// The fix agent. Actions: connect, prepare, revise, publish, undo.
+// The fix agent. WordPress actions: connect, prepare, revise, publish, undo, stats.
+// Other websites (no connector): code, code_revise.
 // The connection key is used for the one request and never stored or logged.
-import { ScanError } from '../lib/safeFetch.js';
+import { safeFetch, normaliseInput, ScanError } from '../lib/safeFetch.js';
 import { siteOrigin, cleanKey, wpCall } from '../lib/wp.js';
-import { cleanAnalysis, buildFacts, buildPlan, aiWording, reviseWording, buildChanges, describeChanges } from '../lib/agent.js';
-import { llmConfigured } from '../lib/llm.js';
+import { cleanAnalysis, buildFacts, buildPlan, aiWording, buildChanges, describeChanges } from '../lib/agent.js';
+import { instruct } from '../lib/instruct.js';
+import { snapshot, judge } from '../lib/verify.js';
+import { pageInfo, cleanDetails, siteFromOwner, pastePlan, pasteRows, cleanChanges, renderBlocks } from '../lib/paste.js';
+import { llmJson, providers, modelChoices } from '../lib/llm.js';
 import { send, clientIp } from './scan.js';
+import { requireUser } from '../lib/auth.js';
 
 const WINDOW_MS = 60_000;
-const MAX_PER_WINDOW = 20;
+const MAX_PER_WINDOW = 30;
 const MAX_BODY = 60_000;
 const hits = new Map(); // best effort, per server instance
 
@@ -33,43 +38,126 @@ async function readJson(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { throw new ScanError('bad_url', 'The request was not valid.'); }
 }
 
-export async function run(body, call = wpCall, wording = { aiWording, reviseWording }) {
+/** The owner's own page, for websites without the connector. */
+async function readPage(site) {
+  const page = await safeFetch(normaliseInput(site), { timeoutMs: 12_000 });
+  if (page.status >= 400) throw new ScanError('http_error', `The website answered with an error (HTTP ${page.status}).`);
+  return page;
+}
+
+/** Keeps what is already live and lays the new fixes on top, so publishing never drops an earlier one. */
+export function mergeChanges(live, fresh) {
+  const base = live && !Array.isArray(live) ? live : {};
+  const out = { ...base, ...fresh };
+  if (base.pages && fresh.pages) out.pages = [...fresh.pages, ...base.pages.filter((p) => !fresh.pages.some((n) => n.slug === p.slug))].slice(0, 4);
+  return out;
+}
+
+/**
+ * The model the owner picked. If an outside one fails (free tiers have daily limits), the model on
+ * this computer does the job and the owner is told so.
+ */
+function picked(choice, send) {
+  const list = providers();
+  const first = list.find((p) => p.id === choice) || list[0];
+  const out = { ask: undefined, used: first?.label || '', note: '' };
+  if (!first) return out;
+  out.ask = async (system, user) => {
+    try { return await send(system, user, { provider: first }); } catch (e) {
+      const backup = list.find((p) => p.local && p.id !== first.id);
+      if (!backup) throw e;
+      out.used = backup.label;
+      out.note = `${first.label} was not available (${e.message}), so ${backup.label} did this.`;
+      return send(system, user, { provider: backup });
+    }
+  };
+  return out;
+}
+
+const preview = (draft) => ({ preview: draft.preview_url, previewPages: draft.preview_pages, notes: draft.notes, changes: draft.changes, rows: describeChanges(draft.changes) });
+
+async function pasteRun(body, deps) {
+  const ai = picked(body.model, deps.llm);
+  const by = () => ({ modelUsed: ai.used, modelNote: ai.note });
+  const page = await deps.readPage(body.site);
+  const info = pageInfo(page.body, page.url);
+  const details = cleanDetails(body.details, info);
+  const analysis = cleanAnalysis(body.analysis);
+  if (!details.city) details.city = analysis.city;
+  const site = siteFromOwner(details, info);
+  const facts = buildFacts(analysis, site);
+  const answer = (changes, extra) => ({ details, changes, rows: pasteRows(changes), code: renderBlocks(changes, details, info), ...extra });
+  if (body.action === 'code_revise') {
+    const r = await deps.instruct(cleanChanges(body.changes), body.instruction, facts, { site, ask: ai.ask });
+    return answer(cleanChanges(r.changes), { done: r.done, refused: r.refused, ...by() });
+  }
+  const plan = pastePlan(analysis, site, facts);
+  if (!plan.some((i) => i.auto)) throw new ScanError('nothing_to_do', 'There is nothing to add to this page from the report. Add your phone number and address, then try again.');
+  const w = await deps.aiWording(facts, { ask: ai.ask });
+  return answer(buildChanges(plan, w.wording, facts), { plan, ai: w.ai, aiNote: w.reason || '', ...(w.ai ? by() : {}) });
+}
+
+export async function run(body, call = wpCall, overrides = {}) {
+  const deps = { aiWording, instruct, snapshot, readPage, llm: llmJson, ...overrides };
+  if (body.action === 'models') return { models: modelChoices() };
+  if (body.action === 'code' || body.action === 'code_revise') return pasteRun(body, deps);
+
   const origin = siteOrigin(body.site);
   const key = cleanKey(body.key);
   const wp = (route, opts) => call(origin, key, route, opts);
+  // The check around publishing must never be the reason publishing fails.
+  const look = (pages) => deps.snapshot(origin, pages).catch(() => null);
 
   switch (body.action) {
     case 'connect': {
       const [info, site] = await Promise.all([wp('ping'), wp('site')]);
       const priced = (site.products || []).filter((p) => p.price != null).length;
-      return { connected: true, name: info.name, wordpress: info.wordpress, seoPlugin: info.seo_plugin, indexable: info.indexable, products: priced, hasDraft: info.has_draft, hasLive: info.has_live, ai: llmConfigured() };
+      return { connected: true, name: info.name, wordpress: info.wordpress, plugin: info.plugin, seoPlugin: info.seo_plugin, indexable: info.indexable, products: priced, hasDraft: info.has_draft, hasLive: info.has_live };
     }
     case 'prepare': {
       const analysis = cleanAnalysis(body.analysis);
       const site = await wp('site');
       const facts = buildFacts(analysis, site);
       const plan = buildPlan(analysis, site, facts);
-      if (!plan.some((i) => i.auto)) throw new ScanError('nothing_to_do', 'There is nothing the connector can fix on this site right now.');
-      const w = await wording.aiWording(facts);
-      const changes = buildChanges(plan, w.wording, facts);
+      const hasLive = site.live && Object.keys(site.live).length > 0;
+      const fixes = plan.some((i) => i.auto);
+      if (!fixes && !hasLive) throw new ScanError('nothing_to_do', 'There is nothing the connector can fix on this site right now.');
+      const ai = picked(body.model, deps.llm);
+      const w = fixes ? await deps.aiWording(facts, { ask: ai.ask }) : null;
+      const changes = mergeChanges(site.live, fixes ? buildChanges(plan, w.wording, facts) : {});
       const draft = await wp('draft', { method: 'POST', body: { changes } });
-      return { plan, ai: w.ai, aiNote: w.reason || '', preview: draft.preview_url, previewPages: draft.preview_pages, notes: draft.notes, changes: draft.changes, rows: describeChanges(draft.changes), facts: { name: facts.name, city: facts.city } };
+      return { plan, ai: w ? w.ai : true, aiNote: w?.reason || '', modelUsed: w?.ai ? ai.used : '', modelNote: ai.note, facts: { name: facts.name, city: facts.city }, ...preview(draft) };
     }
     case 'revise': {
       const analysis = cleanAnalysis(body.analysis);
       const site = await wp('site');
       const facts = buildFacts(analysis, site);
-      const next = await wording.reviseWording(body.changes || {}, body.instruction, facts);
-      const draft = await wp('draft', { method: 'POST', body: { changes: next } });
-      return { preview: draft.preview_url, previewPages: draft.preview_pages, notes: draft.notes, changes: draft.changes, rows: describeChanges(draft.changes) };
+      const ai = picked(body.model, deps.llm);
+      const r = await deps.instruct(body.changes || {}, body.instruction, facts, { site, ask: ai.ask });
+      const by = { modelUsed: ai.used, modelNote: ai.note };
+      if (!r.done.length) return { done: [], refused: r.refused, ...by };
+      const draft = await wp('draft', { method: 'POST', body: { changes: r.changes } });
+      return { done: r.done, refused: r.refused, ...by, ...preview(draft) };
     }
     case 'publish': {
+      const before = await look();
       const done = await wp('publish', { method: 'POST', body: {} });
-      return { published: true, at: done.published_at, pages: done.pages };
+      const after = before ? await look(done.pages) : null;
+      const check = before && after ? judge(before, after) : { checked: false, ok: true, problems: [] };
+      let rolledBack = false;
+      if (!check.ok) {
+        await wp('undo', { method: 'POST', body: {} });
+        rolledBack = true;
+      }
+      return { published: !rolledBack, rolledBack, check, at: done.published_at, pages: rolledBack ? [] : done.pages };
     }
     case 'undo': {
       const done = await wp('undo', { method: 'POST', body: {} });
       return { undone: true, at: done.undone_at };
+    }
+    case 'stats': {
+      const s = await wp('stats');
+      return { since: s.since, week: s.week, month: s.month };
     }
     default:
       throw new ScanError('bad_url', 'Unknown action.');
@@ -78,6 +166,7 @@ export async function run(body, call = wpCall, wording = { aiWording, reviseWord
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST.' });
+  if (!(await requireUser(req, res, send))) return;
   if (rateLimited(clientIp(req))) return send(res, 429, { error: 'Too many requests in a minute. Please wait a moment and try again.' });
   try {
     return send(res, 200, await run(await readJson(req)));

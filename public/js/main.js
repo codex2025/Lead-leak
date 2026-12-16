@@ -4,10 +4,60 @@ import { MAX_COMP, competitorValues, updateButton, addCompetitor, openCompetitor
 import { renderScanReport } from './scan-report.js';
 import { renderComparison } from './compare-report.js';
 import { snapKey, snapshot, loadSnapshot, saveSnapshot } from './since.js';
+import { authFetch, currentUser, signOutUser, signInUrl } from './auth.js';
+
+// The checker needs a signed-in user when sign-in is switched on. Until that is known the page stays
+// blank (body.checking-signin), so nobody sees a form that would only send them away.
+const user = await currentUser();
+if (user === null) {
+  location.replace(signInUrl());
+  await new Promise(() => {}); // stop here while the browser leaves
+}
+document.body.classList.remove('checking-signin');
+if (user) {
+  const name = user.displayName || user.email || '';
+  const who = $('#who');
+  if (user.photoURL) who.append(h('img', { src: user.photoURL, alt: '', referrerpolicy: 'no-referrer' }));
+  else who.append(h('span', { class: 'avatar', text: (name[0] || '?').toUpperCase() }));
+  who.append(h('span', { class: 'who-name', text: name.split(' ')[0] }),
+    h('button', { class: 'link who-out', type: 'button', text: 'Sign out', onclick: async () => { await signOutUser(); location.assign('/'); } }));
+  if (name) $('#hello').textContent = `Hi ${name.split(' ')[0]}, start a new check`;
+}
 
 let stepTimer = null;
 let lastRun = null;
+
+// Two screens on one page: the home page with the form, and the report. While a report is open
+// the home sections are hidden, so the reader sees one thing at a time.
+function setView(view) {
+  document.body.dataset.view = view;
+  const cta = $('#headCta');
+  cta.textContent = view === 'home' ? 'Check my website' : 'New check';
+}
+
+function goHome(detail = {}) {
+  setView('home');
+  $('#report').hidden = true;
+  $('#loading').hidden = true;
+  history.replaceState(null, '', location.pathname);
+  window.scrollTo({ top: 0 });
+  if (detail.compare) {
+    $('#url').value = detail.compare;
+    $('#keyword').focus();
+  } else {
+    $('#url').focus({ preventScroll: true });
+  }
+}
+document.addEventListener('leadleak:home', (e) => goHome(e.detail || {}));
+$('#headCta').addEventListener('click', (e) => {
+  if (document.body.dataset.view === 'home') return; // plain link to the form
+  e.preventDefault();
+  goHome();
+});
+
 function showLoading(what, comparing = false) {
+  setView('report');
+  window.scrollTo({ top: 0 });
   $('#loadingHost').textContent = what;
   $('#loading').hidden = false;
   $('#report').hidden = true;
@@ -20,15 +70,38 @@ function showLoading(what, comparing = false) {
   stepTimer = setInterval(() => {
     if (i < steps.length - 1) { steps[i].classList.replace('on', 'done'); steps[++i].classList.add('on'); }
   }, 1100);
-  $('#loading').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function hideLoading() { clearInterval(stepTimer); $('#loading').hidden = true; }
 
 function showReport() {
+  setView('report');
   const el = $('#report');
   el.hidden = false;
   el.focus({ preventScroll: true });
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.scrollTo({ top: 0 });
+}
+
+// The last report is kept for this tab, so going back or reloading shows it again instead of
+// running the whole check a second time. A new check is still one press away.
+const SAVED = 'll_report';
+
+function keep(kind, data) {
+  try { sessionStorage.setItem(SAVED, JSON.stringify({ at: location.search, kind, data, run: lastRun })); }
+  catch { /* too big or storage blocked: a reload simply runs the check again */ }
+}
+
+function restoreReport() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SAVED));
+    if (!saved || saved.at !== location.search) return false;
+    lastRun = saved.run;
+    if (saved.kind === 'compare') renderComparison(saved.data); else renderScanReport(saved.data);
+    showReport();
+    // Return to the assistant if that is where the work was.
+    const agent = JSON.parse(sessionStorage.getItem('ll_agent') || 'null');
+    if (agent && agent.phase !== 'connect') setTimeout(() => $('#fixit')?.scrollIntoView(), 300);
+    return true;
+  } catch { return false; }
 }
 
 /** Common request flow: loading state, fetch, error display. Returns the data or null. */
@@ -39,7 +112,7 @@ async function request(path, loading, comparing) {
   btn.textContent = comparing ? 'Comparing…' : 'Checking…';
   showLoading(loading, comparing);
   try {
-    const res = await fetch(path, { headers: { Accept: 'application/json' } });
+    const res = await authFetch(path, { headers: { Accept: 'application/json' } });
     const data = await res.json().catch(() => ({ error: 'The server returned an unexpected answer.' }));
     if (res.ok) return data;
     showError(data.error || 'The check failed.');
@@ -50,6 +123,7 @@ async function request(path, loading, comparing) {
     btn.disabled = false;
     updateButton();
   }
+  setView('home');
   $('#scan').scrollIntoView({ behavior: 'smooth' });
   return null;
 }
@@ -70,6 +144,7 @@ async function runScan(raw) {
   showReport();
   saveRecent(data);
   history.replaceState(null, '', '?' + new URLSearchParams({ url: value }));
+  keep('scan', data);
 }
 
 /** typed: competitors the user entered. discovered: from search; the server swaps out unreadable ones. */
@@ -97,6 +172,7 @@ async function runCompare(raw, typed, search = null, searchProblem = '', discove
   renderComparison(data);
   saveSnapshot(key, snapshot(data));
   showReport();
+  keep('compare', data);
 }
 
 // "Check again" after the agent published: the same website against the same competitors.
@@ -115,7 +191,7 @@ async function runKeyword(raw, typed) {
   let found = null;
   let problem = '';
   try {
-    const res = await fetch('/api/discover?' + new URLSearchParams({ url: value, q: $('#keyword').value.trim(), city: $('#city').value.trim() }));
+    const res = await authFetch('/api/discover?' + new URLSearchParams({ url: value, q: $('#keyword').value.trim(), city: $('#city').value.trim() }));
     const data = await res.json();
     if (res.ok) found = data; else problem = data.error;
   } catch {
@@ -168,6 +244,7 @@ window.addEventListener('beforeprint', () => document.querySelectorAll('details.
 window.addEventListener('afterprint', () => document.querySelectorAll('details.check').forEach((d) => { d.open = d.dataset.wasOpen === 'true'; }));
 updateButton();
 renderRecent();
+setView('home');
 
 // A shared link fills the form and runs the same check again.
 const params = new URLSearchParams(location.search);
@@ -179,7 +256,9 @@ updateButton();
 if (preset) {
   $('#url').value = preset;
   if (presetComps.length) openCompetitors(true, presetComps);
-  if (params.get('q')) runKeyword(preset, presetComps);
-  else if (presetComps.length) runCompare(preset, presetComps);
-  else runScan(preset);
+  if (!restoreReport()) {
+    if (params.get('q')) runKeyword(preset, presetComps);
+    else if (presetComps.length) runCompare(preset, presetComps);
+    else runScan(preset);
+  }
 }

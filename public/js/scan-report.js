@@ -1,6 +1,6 @@
 // The report for a single website.
 import { $, h, tone, hostOf, longDate, copy } from './dom.js';
-import { STATUS_LABEL, reportHead, contents, section, meter, table, fixList, checkRow, sortChecks } from './parts.js';
+import { STATUS_LABEL, reportHead, layout, section, meter, table, fixList, checkRow, sortChecks } from './parts.js';
 
 function verdict(r) {
   const n = r.counts.fail + r.counts.warn;
@@ -46,7 +46,7 @@ function whatsappText(r) {
   return [
     `Hi! I ran a quick check on ${hostOf(r.url)}. It scored ${r.score}/100 for turning visitors into enquiries.`, '',
     'Top things that may be costing you customers:', ...top.map((c, i) => `${i + 1}. ${c.title}`), '',
-    `Full report: ${location.origin}/?url=${encodeURIComponent(r.inputUrl || r.url)}`, '', 'Happy to help fix these if useful.',
+    `Full report: ${location.origin}/app?url=${encodeURIComponent(r.inputUrl || r.url)}`, '', 'Happy to help fix these if useful.',
   ].join('\n');
 }
 
@@ -62,7 +62,9 @@ export function renderScanReport(r) {
     title: hostOf(r.url),
     meta: longDate(r.scannedAt),
     actions: [
-      h('button', { class: 'btn primary', type: 'button', text: 'Copy fix list', onclick: () => copy(fixListText(r), 'Fix list copied') }),
+      h('button', { class: 'btn primary', type: 'button', text: 'Compare with competitors',
+        onclick: () => document.dispatchEvent(new CustomEvent('leadleak:home', { detail: { compare: r.inputUrl || hostOf(r.url) } })) }),
+      h('button', { class: 'btn', type: 'button', text: 'Copy fix list', onclick: () => copy(fixListText(r), 'Fix list copied') }),
       h('a', { class: 'btn', href: 'https://wa.me/?text=' + encodeURIComponent(whatsappText(r)), target: '_blank', rel: 'noopener', text: 'Send on WhatsApp' }),
       h('button', { class: 'btn', type: 'button', text: 'Print', onclick: () => window.print() }),
     ],
@@ -85,13 +87,15 @@ export function renderScanReport(r) {
     h('div', { class: 'checks' }, sortChecks(r.checks.filter((c) => c.category === area.id)).map(checkRow)),
   ]);
 
-  const el = $('#report');
-  el.replaceChildren(
-    head,
-    contents([['fix', 'Fix first'], ['areas', 'By area'], ['findings', 'All findings'], ['value', 'What it is worth']]),
+  const groups = [
+    { title: 'Your results', items: [['fix', 'Fix these first'], ['areas', 'Score by area']] },
+    { title: 'Details', items: [['findings', 'All findings'], ['value', 'What it could be worth']] },
+  ];
+  $('#report').replaceChildren(...layout(head, groups, [
     section('fix', 'Fix these first', 'The three that matter most.',
       top.length ? fixList(top.map((c) => ({ title: c.title, text: c.fix || c.why, note: c.effort ? `about ${c.effort}` : '' }))) : h('p', { class: 'empty', text: 'Every check passed.' })),
-    section('areas', 'By area', null, byArea),
+    section('areas', 'Score by area', 'Out of 100 in each area.', byArea),
     section('findings', 'All findings', 'Open a row to see what we found.', findings),
-    section('value', 'What it could be worth', 'Your numbers, your estimate. The starting values are placeholders, not measurements.', calculator()));
+    section('value', 'What it could be worth', 'Your numbers, your estimate. The starting values are placeholders, not measurements.', calculator()),
+  ]));
 }

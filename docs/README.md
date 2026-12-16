@@ -1,6 +1,11 @@
 # LeadLeak — master planning documentation
 
-Status: **Planning complete, implementation not started.** Last updated 2026-12-15.
+> **Start at [../AGENTS.md](../AGENTS.md).** For what is true today read [status.md](status.md),
+> [memory.md](memory.md) and [system.md](system.md). The numbered files below are the original plan and
+> much of it was not built.
+
+Status of this plan: **mostly superseded** (noted 2026-12-16). T01 is done; a simpler plain-JavaScript
+form of T17, T18 and T21 exists. The rest is not started.
 Owner of these documents: Planner (Claude Opus). Sonnet implements from them; Supervisor Opus reviews against them.
 
 ## The one objective

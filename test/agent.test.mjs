@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseBudget, planPages, buildFacts, buildPlan, templateWording, acceptWording, buildChanges, describeChanges, cleanAnalysis, reviseWording, inr } from '../lib/agent.js';
+import { parseBudget, planPages, buildFacts, buildPlan, templateWording, acceptWording, buildChanges, describeChanges, cleanAnalysis, grounded, inr } from '../lib/agent.js';
 import { siteOrigin, cleanKey, wpCall } from '../lib/wp.js';
 import { run } from '../api/agent.js';
 import { diff } from '../public/js/since.js';
@@ -110,19 +110,6 @@ test('changes contain only what the plan marked as automatic', () => {
   const changes = buildChanges(plan, templateWording(facts), facts);
   assert.deepEqual(Object.keys(changes).sort(), ['call', 'enquiry_form', 'map']);
   assert.deepEqual(describeChanges(changes).map((r) => r[0]), ['Call button', 'Map and directions', 'Enquiry form']);
-});
-
-test('reviseWording sends the request to the model and keeps only valid text', async () => {
-  const facts = buildFacts(cleanAnalysis({ checks: allBad, missing: [], keyword: 'laptops under 50000', city: 'Chennai' }), site);
-  const current = { title: 'Laptops under ₹50,000 in Chennai | Metro Digital Mart', description: templateWording(facts).description, whatsapp: true };
-  let asked;
-  const ask = async (system, user) => { asked = JSON.parse(user); return { ...current, title: 'Laptops under ₹50,000 | Metro Digital Mart', description: 'We sell 9999 laptops' }; };
-  const next = await reviseWording(current, 'make the title shorter', facts, { ask });
-  assert.equal(asked.owner_request, 'make the title shorter');
-  assert.equal(next.title, 'Laptops under ₹50,000 | Metro Digital Mart');
-  assert.equal(next.description, current.description, 'the invented number was refused, the old text stays');
-  assert.equal(next.whatsapp, true);
-  await assert.rejects(() => reviseWording(current, ' ', facts, { ask }), /Write what/);
 });
 
 test('siteOrigin and cleanKey refuse unsafe input', () => {

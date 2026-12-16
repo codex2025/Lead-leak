@@ -38,6 +38,45 @@ add_action('admin_post_llc_newkey', function () {
 	exit;
 });
 
+/** Takes everything LeadLeak added off the site: live changes, waiting preview, its pages and the lead counts. */
+function llc_reset_all() {
+	foreach ((array) get_option('llc_live_pages', array()) as $id) {
+		if (get_post_meta((int) $id, '_llc_managed', true)) {
+			wp_trash_post((int) $id);
+		}
+	}
+	foreach (array('llc_live', 'llc_live_pages', 'llc_draft', 'llc_backup', 'llc_stats') as $option) {
+		delete_option($option);
+	}
+	llc_purge_cache();
+}
+
+add_action('admin_post_llc_reset', function () {
+	if (!current_user_can('manage_options')) {
+		wp_die('You are not allowed to do this.', 403);
+	}
+	check_admin_referer('llc_reset');
+	llc_reset_all();
+	wp_safe_redirect(add_query_arg(array('page' => 'leadleak', 'reset' => 1), admin_url('options-general.php')));
+	exit;
+});
+
+foreach (array('publish', 'discard') as $llc_what) {
+	add_action('admin_post_llc_draft_' . $llc_what, function () use ($llc_what) {
+		if (!current_user_can('manage_options')) {
+			wp_die('You are not allowed to do this.', 403);
+		}
+		check_admin_referer('llc_draft_' . $llc_what);
+		if ($llc_what === 'publish') {
+			llc_rest_publish();
+		} else {
+			delete_option('llc_draft');
+		}
+		wp_safe_redirect(add_query_arg(array('page' => 'leadleak'), admin_url('options-general.php')));
+		exit;
+	});
+}
+
 function llc_settings_page() {
 	if (!current_user_can('manage_options')) {
 		return;
@@ -57,6 +96,23 @@ function llc_settings_page() {
 		<?php if (isset($_GET['newkey'])) : ?><div class="notice notice-success"><p>A new connection key was made. The old one no longer works.</p></div><?php endif; ?>
 		<?php if (isset($_GET['demo'])) : ?><div class="notice notice-success"><p>The sample shop was created. Open the site to see it.</p></div><?php endif; ?>
 
+		<?php if (isset($_GET['reset'])) : ?><div class="notice notice-success"><p>Everything LeadLeak added has been removed.</p></div><?php endif; ?>
+		<?php if ($draft) : ?>
+			<div class="notice notice-info inline"><p><strong>A preview is waiting for you.</strong> It was prepared by LeadLeak or an AI agent and is not live.
+				<a href="<?php echo esc_url(add_query_arg('ll_preview', $draft['token'], home_url('/'))); ?>" target="_blank" rel="noopener">Look at the preview</a></p>
+				<?php foreach (array('publish' => 'Publish it', 'discard' => 'Throw it away') as $what => $label) : ?>
+					<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:inline-block;margin:0 8px 8px 0">
+						<input type="hidden" name="action" value="llc_draft_<?php echo esc_attr($what); ?>">
+						<?php wp_nonce_field('llc_draft_' . $what); ?>
+						<button class="button<?php echo $what === 'publish' ? ' button-primary' : ''; ?>"><?php echo esc_html($label); ?></button>
+					</form>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+		<?php $week = llc_totals(7); ?>
+		<h2>Leads in the last 7 days</h2>
+		<p><?php echo esc_html(sprintf('%d call taps, %d WhatsApp taps, %d direction clicks, %d enquiries.', $week['call'], $week['whatsapp'], $week['directions'], $week['enquiry'])); ?></p>
+
 		<h2>1. Connect to LeadLeak</h2>
 		<p>Copy this key into LeadLeak when it asks. It lets LeadLeak prepare a preview, publish it after you approve, and undo it. It cannot do anything else on your site.</p>
 		<p><input type="text" readonly class="large-text code" value="<?php echo esc_attr((string) get_option('llc_key')); ?>" onclick="this.select()"></p>
@@ -67,6 +123,12 @@ function llc_settings_page() {
 		</form>
 		<p>Status: <?php echo $draft ? 'a preview is waiting for approval.' : ($live ? 'LeadLeak changes are live.' : 'no changes yet.'); ?>
 			<?php echo llc_seo_plugin() ? ' ' . esc_html(llc_seo_plugin()) . ' is installed, so LeadLeak will leave titles and descriptions to it.' : ''; ?></p>
+
+		<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+			<input type="hidden" name="action" value="llc_reset">
+			<?php wp_nonce_field('llc_reset'); ?>
+			<button class="button" onclick="return confirm('Remove everything LeadLeak added to this site? Your own pages are not touched.');">Remove all LeadLeak changes</button>
+		</form>
 
 		<h2>2. Your business details</h2>
 		<p>LeadLeak uses only these facts for the phone button, WhatsApp button, map, enquiry emails and business details for Google. It never makes them up.</p>

@@ -1,6 +1,7 @@
 // GET /api/scan?url=example.com  ->  LeadLeak report (JSON)
 import { safeFetch, normaliseInput, ScanError } from '../lib/safeFetch.js';
 import { analyzeSite, discover } from '../lib/analyze.js';
+import { requireUser } from '../lib/auth.js';
 
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 8;
@@ -96,6 +97,7 @@ export default async function handler(req, res) {
   const params = new URL(req.url, 'http://localhost').searchParams;
   const raw = params.get('url');
   const ip = clientIp(req);
+  if (!(await requireUser(req, res, send))) return;
   if (rateLimited(ip)) return send(res, 429, { error: 'Too many scans in a minute. Please wait a moment and try again.' });
   try {
     const report = await scan(raw);

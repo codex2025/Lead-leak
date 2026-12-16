@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 
 /* ----------------------------------------------------------------------------------------------
  * REST API used by LeadLeak. Every route needs the connection key shown on the plugin's settings
- * page, sent in the X-LeadLeak-Key header. The key can use only the five routes below.
+ * page, sent in the X-LeadLeak-Key header. The key can use only the routes below, except /hit, which visitors' browsers call to count a tap.
  * ------------------------------------------------------------------------------------------- */
 
 add_action('rest_api_init', function () {
@@ -16,6 +16,8 @@ add_action('rest_api_init', function () {
 	register_rest_route($ns, '/draft', array('methods' => 'POST', 'callback' => 'llc_rest_draft', 'permission_callback' => $auth));
 	register_rest_route($ns, '/publish', array('methods' => 'POST', 'callback' => 'llc_rest_publish', 'permission_callback' => $auth));
 	register_rest_route($ns, '/undo', array('methods' => 'POST', 'callback' => 'llc_rest_undo', 'permission_callback' => $auth));
+	register_rest_route($ns, '/stats', array('methods' => 'GET', 'callback' => 'llc_rest_stats', 'permission_callback' => $auth));
+	register_rest_route($ns, '/hit', array('methods' => 'POST', 'callback' => 'llc_rest_hit', 'permission_callback' => '__return_true'));
 });
 
 function llc_client_ip() {
@@ -74,12 +76,20 @@ function llc_rest_site() {
 	}
 	$pages = array();
 	foreach (get_pages(array('number' => 50)) as $page) {
-		$pages[] = array('title' => $page->post_title, 'slug' => $page->post_name, 'url' => get_permalink($page));
+		// A short extract so LeadLeak can write about this business in particular. Protected pages are left out.
+		$text = '';
+		if ($page->post_password === '' && !get_post_meta($page->ID, '_llc_managed', true)) {
+			$text = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags(strip_shortcodes($page->post_content))));
+			$text = function_exists('mb_substr') ? mb_substr($text, 0, 600) : substr($text, 0, 600);
+		}
+		$pages[] = array('title' => $page->post_title, 'slug' => $page->post_name, 'url' => get_permalink($page), 'text' => $text);
 	}
 	return array(
 		'business'   => array(
 			'name'    => $settings['business_name'],
+			'tagline' => get_bloginfo('description'),
 			'phone'   => $settings['phone'],
+			'whatsapp' => $settings['whatsapp'],
 			'address' => $settings['address'],
 			'city'    => $settings['city'],
 			'email'   => $settings['email'] !== '',
@@ -93,8 +103,12 @@ function llc_rest_site() {
 }
 
 function llc_rest_draft(WP_REST_Request $request) {
-	$body    = $request->get_json_params();
-	$changes = llc_clean_changes(is_array($body) && isset($body['changes']) ? $body['changes'] : array());
+	$body = $request->get_json_params();
+	return llc_make_draft(llc_clean_changes(is_array($body) && isset($body['changes']) ? $body['changes'] : array()));
+}
+
+/** Saves already-cleaned changes as the waiting preview. Used by the REST route and by AI agents. */
+function llc_make_draft($changes) {
 	if (!$changes) {
 		return new WP_Error('llc_empty', 'There is nothing to change.', array('status' => 400));
 	}

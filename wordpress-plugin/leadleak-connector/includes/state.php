@@ -65,7 +65,7 @@ function llc_clean_changes($in) {
 	if (!is_array($in)) {
 		return $out;
 	}
-	foreach (array('title' => 70, 'description' => 170, 'whatsapp_text' => 140) as $key => $max) {
+	foreach (array('title' => 70, 'description' => 170, 'whatsapp_text' => 140, 'banner' => 160) as $key => $max) {
 		if (!empty($in[$key]) && is_string($in[$key])) {
 			$out[$key] = llc_text($in[$key], $max);
 		}
@@ -96,6 +96,18 @@ function llc_clean_changes($in) {
 		}
 		if ($faq) {
 			$out['faq'] = $faq;
+		}
+	}
+	if (!empty($in['sections']) && is_array($in['sections'])) {
+		$sections = array();
+		foreach (array_slice($in['sections'], 0, 4) as $item) {
+			if (is_array($item) && !empty($item['heading']) && !empty($item['body'])) {
+				$button     = isset($item['button']) && in_array($item['button'], array('whatsapp', 'call', 'enquiry'), true) ? $item['button'] : 'none';
+				$sections[] = array('heading' => llc_text($item['heading'], 80), 'body' => llc_text($item['body'], 500), 'button' => $button);
+			}
+		}
+		if ($sections) {
+			$out['sections'] = $sections;
 		}
 	}
 	if (!empty($in['pages']) && is_array($in['pages'])) {

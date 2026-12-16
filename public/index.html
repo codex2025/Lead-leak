@@ -3,171 +3,370 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LeadLeak — competitor website reports for businesses</title>
-  <meta name="description" content="Enter your website and the words customers search. LeadLeak compares you with the sites ranking on Google and tells you what to fix first." />
-  <meta name="theme-color" content="#ffffff" />
+  <title>LeadLeak — find where your website loses customers, and fix it</title>
+  <meta name="description" content="LeadLeak compares your website with the competitors ranking on Google, shows what you are missing, and lets our AI agent fix it after you approve a preview." />
+  <meta name="theme-color" content="#0a1630" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="LeadLeak — see what your competitors' websites do that yours doesn't" />
-  <meta property="og:description" content="A competitor website report in under a minute: where you rank, what you are missing and what to fix first." />
+  <meta property="og:title" content="LeadLeak — see what your competitors’ websites do that yours doesn’t" />
+  <meta property="og:description" content="A free competitor website check: where you rank, what you are missing and what to fix first. Then let our AI agent fix it." />
   <meta property="og:image" content="https://getleadleak.vercel.app/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://getleadleak.vercel.app/" />
   <link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/landing.css" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Organization","name":"LeadLeak","url":"https://getleadleak.vercel.app/","founder":{"@type":"Person","name":"Praveen Kumar S"},"description":"Competitor website reports for businesses."}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"LeadLeak","url":"https://getleadleak.vercel.app/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Competitor website checks for small businesses, with an AI agent that fixes what is missing after the owner approves."}
   </script>
-  <script src="/js/main.js" type="module"></script>
+  <script src="/js/landing.js" type="module"></script>
 </head>
 <body>
-  <a class="skip" href="#scan">Skip to the report form</a>
+  <a class="skip" href="#start">Skip to the website check</a>
 
-  <header class="masthead">
-    <div class="wrap bar-row">
+  <header class="top">
+    <div class="wrap top-row">
       <a class="brand" href="/" aria-label="LeadLeak home">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c4.500 6.200 9 11.200 9 16a9 9 0 0 1-18 0c0-4.800 4.500-9.800 9-16z" fill="currentColor"/><path d="M12 20a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>
         <span>LeadLeak</span>
       </a>
-      <nav class="topnav" aria-label="Main">
-        <a href="#get">What you get</a>
-        <a href="#checks">What we check</a>
-        <a href="#agencies">For agencies</a>
+      <nav class="menu" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#fix">Fix it for me</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">Questions</a>
       </nav>
-      <a class="btn small" href="#scan">Run a report</a>
+      <div class="account" id="account">
+        <button class="btn ghost" type="button" data-signin>Sign in</button>
+        <a class="btn primary" href="#start">Check free</a>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="intro" id="scan">
-      <div class="wrap intro-grid">
-        <div>
-          <h1>See what your competitors’ websites do that yours doesn’t.</h1>
-          <p class="lead">Enter your website and the words customers search. We look up who ranks on Google, check every site the way a visitor would, and give you a ranked list of what to fix.</p>
+    <!-- ============================================================ hero -->
+    <section class="hero" id="start">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <p class="badge"><span>New</span> Our AI agent now fixes what it finds, after you approve</p>
+        <h1>Find where your website <em>loses customers.</em><br />Fix it before your competitors do.</h1>
+        <p class="hero-lead">LeadLeak checks your website against the businesses ranking on Google for your customers’ searches, shows what they have that you don’t, and fixes it for you.</p>
 
-          <form id="scanForm" novalidate>
-            <div class="field">
-              <label for="url">Your website</label>
-              <input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourbusiness.com" required />
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label for="keyword">What customers search for</label>
-                <input id="keyword" type="text" autocomplete="off" maxlength="100" placeholder="gold jewellery shop" />
-              </div>
-              <div class="field">
-                <label for="city">City <span>optional</span></label>
-                <input id="city" type="text" autocomplete="off" maxlength="60" placeholder="Coimbatore" />
-              </div>
-            </div>
-            <fieldset id="compBox" class="competitors" hidden>
-              <legend>Competitors you already know <span>up to 5</span></legend>
-              <div id="compList"></div>
-              <button id="addComp" class="link" type="button">Add another</button>
-            </fieldset>
-            <button id="compToggle" class="link" type="button" aria-expanded="false" aria-controls="compBox">Add competitors you already know</button>
-            <p id="formError" class="error" role="alert" hidden></p>
-            <div class="submit-row">
-              <button id="scanBtn" class="btn primary large" type="submit">Check my website</button>
-              <p>Free, no sign-up, under a minute.</p>
-            </div>
-          </form>
-          <p class="sample-link">Not ready? <button class="link" data-compare="example.com|v6-solutions.vercel.app,getleadleak.vercel.app" type="button">Run a sample comparison</button></p>
-        </div>
-
-        <figure class="specimen" aria-labelledby="specimenNote">
-          <div class="specimen-head">
-            <span>Competitor report</span>
-            <span>Example</span>
+        <form class="search" id="heroForm" novalidate>
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <label class="sr-only" for="heroUrl">Your website</label>
+            <input id="heroUrl" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourbusiness.com" required />
           </div>
-          <p class="specimen-figure"><b>3rd</b> of 5 for “bakery near me”</p>
-          <table>
-            <thead><tr><th scope="col">Rank</th><th scope="col">Website</th><th scope="col">Score</th></tr></thead>
-            <tbody>
-              <tr><td>1</td><td>Crumb &amp; Co</td><td>88</td></tr>
-              <tr><td>2</td><td>Daily Loaf</td><td>79</td></tr>
-              <tr class="you"><td>3</td><td>Your Bakery</td><td>64</td></tr>
-              <tr><td>4</td><td>Oven Story</td><td>58</td></tr>
-              <tr><td>5</td><td>Sweet Corner</td><td>41</td></tr>
-            </tbody>
-          </table>
-          <p class="specimen-sub">They have it, you don’t</p>
-          <ul>
-            <li><span>Order online</span><span>Crumb &amp; Co, Daily Loaf</span></li>
-            <li><span>WhatsApp chat link</span><span>Daily Loaf</span></li>
-            <li><span>Prices shown</span><span>Crumb &amp; Co, Oven Story</span></li>
-          </ul>
-          <figcaption id="specimenNote">An illustration with made-up businesses.</figcaption>
-        </figure>
+          <div class="search-field second">
+            <label class="sr-only" for="heroQuery">What customers search for (optional)</label>
+            <input id="heroQuery" type="text" autocomplete="off" maxlength="100" placeholder="What customers search, e.g. laptops in Chennai" />
+          </div>
+          <button class="btn primary big" type="submit">Check free <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="search-note" id="heroNote">Free. Sign in with Google. Results in about a minute.</p>
+        <p class="search-error" id="heroError" role="alert" hidden></p>
+
+        <!-- product preview with tabs -->
+        <div class="tabs" role="tablist" aria-label="What LeadLeak shows you">
+          <button role="tab" id="tab-rank" aria-controls="panel-rank" aria-selected="true">Competitor ranking</button>
+          <button role="tab" id="tab-leaks" aria-controls="panel-leaks" aria-selected="false" tabindex="-1">Lead leaks</button>
+          <button role="tab" id="tab-fix" aria-controls="panel-fix" aria-selected="false" tabindex="-1">Fix it for me</button>
+          <button role="tab" id="tab-leads" aria-controls="panel-leads" aria-selected="false" tabindex="-1">Lead counter</button>
+        </div>
+
+        <div class="screen" aria-label="Example report with made-up businesses">
+          <div class="screen-bar" aria-hidden="true"><i></i><i></i><i></i><span>getleadleak.vercel.app/app</span></div>
+
+          <div class="panel" role="tabpanel" id="panel-rank" aria-labelledby="tab-rank">
+            <div class="dash">
+              <div class="dash-side">
+                <div class="ring" data-v="64">
+                  <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" pathLength="100"/></svg>
+                  <div><b>64</b><span>Your score</span></div>
+                </div>
+                <dl class="mini">
+                  <div><dt>Your rank</dt><dd>3rd <small>of 5</small></dd></div>
+                  <div><dt>On Google</dt><dd>#7</dd></div>
+                  <div><dt>To fix</dt><dd class="t-warn">9</dd></div>
+                </dl>
+              </div>
+              <div class="dash-main">
+                <p class="dash-title">“bakery near me” · Coimbatore</p>
+                <ol class="bars">
+                  <li><span>Crumb &amp; Co</span><i data-w="88"></i><b>88</b></li>
+                  <li><span>Daily Loaf</span><i data-w="79"></i><b>79</b></li>
+                  <li class="me"><span>Your Bakery</span><i data-w="64"></i><b>64</b></li>
+                  <li><span>Oven Story</span><i data-w="58"></i><b>58</b></li>
+                  <li><span>Sweet Corner</span><i data-w="41"></i><b>41</b></li>
+                </ol>
+                <p class="dash-sub">They have it, you don’t</p>
+                <ul class="chips">
+                  <li>Order online</li><li>WhatsApp chat</li><li>Prices shown</li><li>Map and directions</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-leaks" aria-labelledby="tab-leaks" hidden>
+            <div class="dash">
+              <div class="dash-main wide">
+                <p class="dash-title">Where visitors give up</p>
+                <ul class="leaks">
+                  <li><span class="tag bad">Leak</span><b>Phone number is not tap-to-call</b><em>about 5 min</em></li>
+                  <li><span class="tag bad">Leak</span><b>Enquiry form sends nowhere</b><em>about 30 min</em></li>
+                  <li><span class="tag warn">Improve</span><b>No WhatsApp chat link</b><em>about 10 min</em></li>
+                  <li><span class="tag warn">Improve</span><b>No preview when shared on WhatsApp</b><em>about 15 min</em></li>
+                  <li><span class="tag ok">OK</span><b>Site is secure (HTTPS)</b><em></em></li>
+                </ul>
+              </div>
+              <div class="dash-side areas">
+                <p class="dash-title">Score by area</p>
+                <dl>
+                  <div><dt>Getting in touch</dt><dd><i data-w="40" class="bad"></i>40</dd></div>
+                  <div><dt>Trust</dt><dd><i data-w="82"></i>82</dd></div>
+                  <div><dt>Being found</dt><dd><i data-w="61" class="warn"></i>61</dd></div>
+                  <div><dt>Speed and phones</dt><dd><i data-w="75"></i>75</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-fix" aria-labelledby="tab-fix" hidden>
+            <div class="dash">
+              <div class="dash-main wide">
+                <p class="dash-title">Our AI agent prepared 6 fixes</p>
+                <ul class="todo">
+                  <li><span class="tick">✓</span>Tap-to-call button with your number</li>
+                  <li><span class="tick">✓</span>WhatsApp chat button</li>
+                  <li><span class="tick">✓</span>Map and directions on the contact page</li>
+                  <li><span class="tick">✓</span>A short enquiry form</li>
+                  <li><span class="tick">✓</span>Title and description for Google</li>
+                  <li><span class="tick">✓</span>Preview when shared on WhatsApp</li>
+                </ul>
+                <div class="ask"><span>Add a Pongal banner</span><b>Ask the agent</b></div>
+              </div>
+              <div class="dash-side approve">
+                <p class="dash-title">Nothing is live yet</p>
+                <p>Open the preview, ask for changes in plain words, then approve.</p>
+                <span class="fake-btn">Approve and publish</span>
+                <span class="fake-link">Undo any time</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-leads" aria-labelledby="tab-leads" hidden>
+            <div class="dash">
+              <div class="dash-main wide">
+                <p class="dash-title">Leads in the last 7 days</p>
+                <div class="leads">
+                  <div><b>23</b><span>Call taps</span></div>
+                  <div><b>41</b><span>WhatsApp taps</span></div>
+                  <div><b>12</b><span>Directions</span></div>
+                  <div><b>6</b><span>Enquiries</span></div>
+                </div>
+                <div class="spark" aria-hidden="true">
+                  <i data-h="30"></i><i data-h="45"></i><i data-h="38"></i><i data-h="62"></i><i data-h="55"></i><i data-h="80"></i><i data-h="92"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="screen-note">Example with made-up businesses and numbers.</p>
+        </div>
       </div>
     </section>
 
-    <section id="loading" class="wrap loading" hidden aria-live="polite">
-      <p class="loading-title">Checking <span id="loadingHost"></span></p>
-      <div class="progress" aria-hidden="true"><i></i></div>
-      <ol id="steps">
-        <li>Fetching the homepage</li>
-        <li>Looking for ways to contact you</li>
-        <li>Checking security and trust signals</li>
-        <li>Testing the contact page and links</li>
-        <li>Checking search and phone readiness</li>
-        <li class="cmp-only">Comparing the websites</li>
-      </ol>
+    <!-- ============================================================ facts -->
+    <section class="facts" aria-label="LeadLeak in numbers">
+      <div class="wrap facts-row">
+        <div><b>27</b><span>checks on every website</span></div>
+        <div><b>5</b><span>competitors compared side by side</span></div>
+        <div><b>1 min</b><span>for a full report</span></div>
+        <div><b>0</b><span>changes go live without your OK</span></div>
+      </div>
     </section>
 
-    <section id="report" class="report" hidden tabindex="-1" aria-label="Report"></section>
-
-    <section id="recentWrap" class="wrap block" hidden>
-      <div class="block-head"><h2>Your recent checks</h2><p>Saved in this browser only.</p></div>
-      <ul id="recent" class="rows"></ul>
-    </section>
-
-    <section id="get" class="wrap block">
-      <div class="block-head"><h2>What you get</h2></div>
-      <dl class="rows terms">
-        <div><dt>Where you stand</dt><dd>Your rank against the sites ranking for your search words, and your own position on Google.</dd></div>
-        <div><dt>What you are missing</dt><dd>Side by side: what competitors offer that you don’t, and what you offer that they don’t.</dd></div>
-        <div><dt>What to fix first</dt><dd>Each fix has the evidence behind it, how long it takes and what it adds to your score.</dd></div>
-        <div><dt>A report to hand over</dt><dd>Download a PDF for your web person, or send the summary on WhatsApp.</dd></div>
-      </dl>
-    </section>
-
-    <section id="checks" class="wrap block">
-      <div class="block-head"><h2>What we check</h2><p>Only public pages: the homepage, the contact page and a sample of links.</p></div>
-      <div class="columns">
-        <div>
-          <h3>Getting in touch</h3>
-          <ul><li>Enquiry form and where it sends</li><li>Tap-to-call phone number</li><li>WhatsApp link</li><li>Contact page</li><li>Map and directions</li></ul>
-        </div>
-        <div>
-          <h3>Trust and security</h3>
-          <ul><li>HTTPS and certificate</li><li>Broken links</li><li>Form security</li><li>Security headers</li><li>Outdated footer year</li></ul>
-        </div>
-        <div>
-          <h3>Being found</h3>
-          <ul><li>Hidden from Google by mistake</li><li>Page title and description</li><li>Preview when shared</li><li>Business details for Google</li><li>Mobile setup and response time</li></ul>
-        </div>
-        <div>
-          <h3>What the site offers</h3>
-          <ul><li>Online booking or shop</li><li>Prices and reviews</li><li>Live chat</li><li>Gallery, blog and FAQ</li><li>About and privacy pages</li></ul>
+    <!-- ============================================================ problem -->
+    <section class="band dark" id="features">
+      <div class="wrap">
+        <p class="eyebrow">Why customers leave</p>
+        <h2>One search. Many ways to lose the customer.</h2>
+        <p class="section-lead">A customer searches, opens a few websites and contacts the easiest one. Small things decide who gets the call.</p>
+        <div class="cards four">
+          <article class="card">
+            <span class="icon" aria-hidden="true">🔍</span>
+            <h3>They can’t find you</h3>
+            <p>Hidden from Google by mistake, no page title, no business details for Google Maps.</p>
+          </article>
+          <article class="card">
+            <span class="icon" aria-hidden="true">📞</span>
+            <h3>They can’t reach you</h3>
+            <p>A number that can’t be tapped, no WhatsApp, a form that sends nowhere.</p>
+          </article>
+          <article class="card">
+            <span class="icon" aria-hidden="true">🛡️</span>
+            <h3>They don’t trust it</h3>
+            <p>“Not secure” warnings, broken links, a footer that still says 2019.</p>
+          </article>
+          <article class="card">
+            <span class="icon" aria-hidden="true">🏁</span>
+            <h3>A rival does it better</h3>
+            <p>Prices, online orders, reviews and chat that your competitors show and you don’t.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section id="agencies" class="wrap block">
-      <div class="block-head"><h2>For freelancers and agencies</h2></div>
-      <div class="prose">
-        <p>Run a report on a prospect before you call. You arrive with their rank, the three things they are missing and what each fix is worth, not a cold pitch.</p>
-        <p><a href="#scan">Run a report for a prospect</a></p>
+    <!-- ============================================================ feature rows -->
+    <section class="band">
+      <div class="wrap rows">
+        <div class="row">
+          <div class="row-text">
+            <p class="eyebrow">Compare</p>
+            <h2>See exactly who beats you, and why</h2>
+            <p>Type what your customers search. LeadLeak finds the businesses ranking on Google, checks every website the same way and ranks you against them.</p>
+            <ul class="ticks">
+              <li>Your place on Google for those words</li>
+              <li>What competitors have that you don’t, and what only you have</li>
+              <li>Points behind the leader, check by check</li>
+            </ul>
+          </div>
+          <div class="row-art">
+            <div class="art-card">
+              <p class="dash-title">What each website offers</p>
+              <table class="art-table">
+                <thead><tr><th scope="col">Feature</th><th scope="col" class="you">You</th><th scope="col">Rival A</th><th scope="col">Rival B</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Tap-to-call</th><td class="you no">✕</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                  <tr><th scope="row">WhatsApp chat</th><td class="you no">✕</td><td class="yes">✓</td><td class="no">✕</td></tr>
+                  <tr><th scope="row">Prices shown</th><td class="you yes">✓</td><td class="no">✕</td><td class="yes">✓</td></tr>
+                  <tr><th scope="row">Secure (HTTPS)</th><td class="you yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="row flip">
+          <div class="row-text">
+            <p class="eyebrow">Prioritise</p>
+            <h2>A fix list in the right order</h2>
+            <p>Every fix shows what we saw on your site, why it matters, how long it takes and how many points it adds. Send it to your web person as a PDF or on WhatsApp.</p>
+            <ul class="ticks">
+              <li>Evidence for every finding, nothing guessed</li>
+              <li>Biggest win for the least time first</li>
+              <li>PDF, WhatsApp and share link</li>
+            </ul>
+          </div>
+          <div class="row-art">
+            <div class="art-card">
+              <p class="dash-title">Fix list</p>
+              <ol class="art-fixes">
+                <li><b>Make your phone number tap-to-call</b><span>+8 points · about 5 min</span></li>
+                <li><b>Add a WhatsApp chat link</b><span>+6 points · about 10 min</span></li>
+                <li><b>Show your prices</b><span>+5 points · about 30 min</span></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ fix it for me -->
+    <section class="band tint" id="fix">
+      <div class="wrap">
+        <p class="eyebrow">Fix it for me</p>
+        <h2>Our AI agent does the work. You stay in charge.</h2>
+        <p class="section-lead">Connect your WordPress site with one click. The agent prepares the fixes from your own details, never invented offers or prices, and waits for your approval.</p>
+        <ol class="flow">
+          <li><span>1</span><h3>Connect</h3><p>Install our free plugin and press Allow. No passwords to share.</p></li>
+          <li><span>2</span><h3>Preview</h3><p>The agent writes the missing pieces. See your site with the changes.</p></li>
+          <li><span>3</span><h3>Ask in plain words</h3><p>“Add a Pongal banner.” It will not promise what you didn’t say.</p></li>
+          <li><span>4</span><h3>Approve</h3><p>It goes live, checks your site and undoes itself if anything broke.</p></li>
+        </ol>
+        <p class="flow-note">Shopify, Wix, Odoo or your own HTML? You get the same preview and code to paste in.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ how -->
+    <section class="band" id="how">
+      <div class="wrap">
+        <p class="eyebrow">How it works</p>
+        <h2>From search to more enquiries in three steps</h2>
+        <div class="cards three steps">
+          <article class="card light"><span class="num">01</span><h3>Check</h3><p>Sign in with Google, enter your website and what customers search.</p></article>
+          <article class="card light"><span class="num">02</span><h3>Compare</h3><p>Get your rank, what you are missing and a fix list in about a minute.</p></article>
+          <article class="card light"><span class="num">03</span><h3>Fix and track</h3><p>Let the agent fix it, then watch calls and WhatsApp taps come in.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ who -->
+    <section class="band tint">
+      <div class="wrap">
+        <p class="eyebrow">Who it’s for</p>
+        <h2>Built for businesses without a web team</h2>
+        <div class="cards three">
+          <article class="card light"><span class="icon" aria-hidden="true">🏪</span><h3>Shops</h3><p>Mobiles, laptops, jewellery, furniture: anyone whose customers compare online before they visit.</p></article>
+          <article class="card light"><span class="icon" aria-hidden="true">🩺</span><h3>Local services</h3><p>Clinics, salons, repairs, coaching. Be the easy one to call.</p></article>
+          <article class="card light"><span class="icon" aria-hidden="true">💼</span><h3>Freelancers and agencies</h3><p>Check a prospect before you call. Arrive with their rank and three fixes, not a cold pitch.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ faq -->
+    <section class="band" id="faq">
+      <div class="wrap faq-wrap">
+        <div>
+          <p class="eyebrow">Questions</p>
+          <h2>Straight answers</h2>
+        </div>
+        <div class="faq">
+          <details><summary>Is the check free?</summary><p>Yes. Sign in with Google and check your website against your competitors at no cost.</p></details>
+          <details><summary>Will it get me to the top of Google?</summary><p>No one can promise that. LeadLeak fixes what stops visitors from contacting you and what stops Google reading your page.</p></details>
+          <details><summary>Can the AI change my website without asking?</summary><p>No. Every change is shown as a preview first. Nothing goes live until you approve, and you can undo it.</p></details>
+          <details><summary>Will it make up offers or prices?</summary><p>No. Phone, address and prices come from your own website or from you. Our checks block invented numbers and promises.</p></details>
+          <details><summary>My site is not on WordPress.</summary><p>You still get the full report, a preview of the fixes and plain code to paste into Shopify, Wix, Odoo or any website builder.</p></details>
+          <details><summary>Why are some competitors missing?</summary><p>Some large websites refuse automated visits. The report names the ones we could not check.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ final call -->
+    <section class="cta">
+      <div class="wrap cta-inner">
+        <h2>See what your competitors have that you don’t.</h2>
+        <p>Free check. About a minute. No credit card.</p>
+        <a class="btn primary big" href="#start">Check my website free</a>
       </div>
     </section>
   </main>
 
-  <footer class="colophon">
-    <div class="wrap">
-      <p>We read only public pages and do not store reports on our server. Search words are sent to a Google search service to find competitors.</p>
-      <p>LeadLeak, built by <a href="https://praveenks.vercel.app" rel="noopener">Praveen Kumar S</a></p>
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <div>
+        <a class="brand light" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c4.500 6.200 9 11.200 9 16a9 9 0 0 1-18 0c0-4.800 4.500-9.800 9-16z" fill="currentColor"/></svg><span>LeadLeak</span></a>
+        <p>Find where your website loses customers, and fix it.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#features">Features</a>
+        <a href="#fix">Fix it for me</a>
+        <a href="#faq">Questions</a>
+        <a href="/leadleak-connector.zip">WordPress plugin</a>
+      </nav>
+      <p class="foot-small">We read only public pages. Search words go to a Google search service to find competitors. Built by <a href="https://praveenks.vercel.app" rel="noopener">Praveen Kumar S</a>.</p>
     </div>
   </footer>
+
+  <dialog class="signin" id="signinDialog" aria-labelledby="signinTitle">
+    <form method="dialog" class="signin-close"><button aria-label="Close">×</button></form>
+    <svg class="signin-logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c4.500 6.200 9 11.200 9 16a9 9 0 0 1-18 0c0-4.800 4.500-9.800 9-16z" fill="currentColor"/><path d="M12 20a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>
+    <h2 id="signinTitle">Sign in to LeadLeak</h2>
+    <p>Use your Google account. We only see your name and email.</p>
+    <button class="google" type="button" id="googleBtn">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Continue with Google
+    </button>
+    <p class="signin-error" id="signinError" role="alert" hidden></p>
+  </dialog>
 </body>
 </html>

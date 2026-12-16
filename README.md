@@ -69,7 +69,8 @@ A server that fetches any URL a visitor types can be abused to reach internal ne
 ```bash
 npm install
 npm run dev      # http://localhost:5180
-npm test         # 9 tests: scoring, JavaScript-built pages, form detection, SSRF blocking
+npm run demo     # same, with the AI agent running on a model on this computer (Ollama, qwen2.5:7b)
+npm test         # scoring, comparison, the agent and its guards, SSRF blocking
 ```
 
 Deploy: `vercel deploy --prod` (static `public/` plus the `api/scan.js` function).
@@ -102,14 +103,18 @@ After a comparison, the report offers to make the missing fixes on the owner's W
 report (what competitors have)  ->  plan  ->  wording  ->  draft on the site  ->  preview  ->  owner approves  ->  live  ->  check again
 ```
 
-- **Connector plugin:** `wordpress-plugin/leadleak-connector/` (also served as `/leadleak-connector.zip`). The owner installs it, copies the connection key from Settings → LeadLeak and enters their phone, address and email there. The plugin has five REST routes (`ping`, `site`, `draft`, `publish`, `undo`), each needing the key. It accepts only a fixed list of switches and plain text (title, description, share text, call, WhatsApp, map, enquiry form, show prices, FAQ, budget pages). It cannot run code, edit files or touch users.
+- **Connector plugin:** `wordpress-plugin/leadleak-connector/` (also served as `/leadleak-connector.zip`). The owner installs it, copies the connection key from Settings → LeadLeak and enters their phone, address and email there. The plugin's REST routes (`ping`, `site`, `draft`, `publish`, `undo`, `stats`) need the key; `hit` is public and only counts a tap. It accepts only a fixed list of switches and plain text (title, description, share text, call, WhatsApp, map, enquiry form, show prices, FAQ, budget pages). It cannot run code, edit files or touch users.
 - **Preview first:** a draft is only visible to someone holding the secret preview link. Publishing copies it live and keeps a backup; **Undo** restores the backup and removes the pages it made.
 - **Facts come from the site, never from the model:** phone, address and prices are read from the connected site. Generated wording may only contain numbers that appear in those facts (`acceptWording` in `lib/agent.js`); anything else falls back to a template.
-- **AI wording is optional.** Set `LLM_API_KEY` (and, if not using Groq, `LLM_BASE_URL` and `LLM_MODEL`) in Vercel. Any OpenAI-compatible endpoint works: Groq and Google Gemini have free tiers. Without a key, fixed templates are used and the owner can still approve or undo.
-- **Server code:** `api/agent.js` (actions `connect`, `prepare`, `revise`, `publish`, `undo`), `lib/agent.js` (plan, wording, validation), `lib/wp.js` (calls the plugin through `safeFetch`, https only), `lib/llm.js`.
+- **The agent takes instructions.** The owner writes "add a festival banner" or "add a question about EMI". The model turns that into a short list of actions, and code checks each one before it reaches the draft (`lib/instruct.js`). It cannot add a number or a promise (free, warranty, delivery) that neither the site nor the owner gave.
+- **Checked after publishing.** If the home page or a new page stops loading, or the score falls, the change is undone automatically (`lib/verify.js`).
+- **Leads counted.** Call taps, WhatsApp taps, direction clicks and enquiries, kept as daily totals on the owner's own site.
+- **Choosing the model.** Any OpenAI-compatible endpoint works. On your own computer: `npm run demo` (Ollama). Hosted: set `LLM_API_KEY`, and `LLM_BASE_URL` / `LLM_MODEL` if not using Groq. With no model, fixed templates are used and requests in words are not available.
+- **Letting the owner pick.** Set `OPENROUTER_API_KEY` (and optionally `OPENROUTER_MODEL`, up to three ids, the next used if one fails) to offer OpenRouter beside LeadLeak's own model. `OPENCODE_API_KEY` with `OPENCODE_MODEL` offers a paid OpenCode Zen model; OpenCode's free models only work inside OpenCode. Keys go in `.env.local` or Vercel, never in code. The browser only names a choice. If an outside model fails and a model is running on this computer, that one does the job and the screen says so.
+- **Server code:** `api/agent.js`, `lib/agent.js` (plan, wording, validation), `lib/instruct.js`, `lib/verify.js`, `lib/wp.js`, `lib/llm.js`.
 - **Before and after:** the browser keeps the previous result per website and keyword; the next comparison shows "Since your last check" with the checks that were fixed.
 
-The key is sent for one request at a time and is never stored or logged. Only the five plugin routes are reachable with it.
+The key is sent for one request at a time and is never stored or logged by the server. The browser keeps it for that tab only, with the last report, so going back or reloading does not run the check again. It reaches only the plugin's own routes.
 
 Sample shop for demos: Settings → LeadLeak → "Create the sample shop" builds a small mobiles, laptops and appliances store with made-up products and prices. The prices are saved but hidden until the "show prices" fix is published.
 
@@ -118,3 +123,15 @@ Test the plugin locally with WordPress Playground (no database or hosting needed
 ```
 npx @wp-playground/cli@latest server --mount-dir wordpress-plugin/leadleak-connector /wordpress/wp-content/plugins/leadleak-connector
 ```
+
+## Connecting
+
+**Connect through WordPress** opens the site's admin; the owner presses Allow and the limited connection key comes back to the report tab, after the `#` in the address so it never reaches a server. The plugin sends it only to the LeadLeak addresses listed in `includes/connect.php`. Pasting the key still works.
+
+## AI agents (MCP)
+
+On WordPress 6.9 or newer the plugin registers three abilities for the official [MCP Adapter](https://github.com/WordPress/mcp-adapter): read the site, read the lead counts, and prepare a preview. There is no publish ability: the owner publishes in Settings → LeadLeak or in LeadLeak. The agent signs in with an application password, which carries the user's rights in the rest of WordPress, so it should only be given to a trusted agent. Text written by an outside agent does not pass LeadLeak's wording guards; the owner reads it in the preview.
+
+## Websites that are not WordPress
+
+For Shopify, Odoo, Wix or plain HTML the owner types their phone and address, sees the fixes on a sandboxed copy of their page (`api/preview.js`: no scripts, opaque origin) and copies plain HTML to paste into their builder (`lib/paste.js`). Publishing is by hand, and product prices cannot be added this way.

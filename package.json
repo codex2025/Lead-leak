@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "node dev-server.mjs",
+    "demo": "node dev-server.mjs --local-ai",
     "test": "node --test test/"
   },
   "dependencies": {
